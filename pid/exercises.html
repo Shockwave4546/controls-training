@@ -396,7 +396,7 @@ output = P_term + I_term = 1.5 + 0.198 = <span class="h">1.698</span></div>
   <div class="q-block" id="q6a">
     <div class="q-num">Question 6.1 — Multiple Choice</div>
     <span class="tag tag-frc">Vision</span>
-    <div class="q-text">In a vision-guided swerve system using two independent PIDs (heading and distance), both PIDs output to the same <code>ChassisSpeeds</code> object. How do the two PIDs avoid interfering with each other?</div>
+    <div class="q-text">In a vision-guided swerve system using two independent PIDs (heading and distance), both PIDs output to the same <code>ChassisVelocities</code> object. How do the two PIDs avoid interfering with each other?</div>
     <div class="choices">
       <div class="choice" onclick="select(this,'q6a')"><span class="choice-label">A</span>They take turns running on alternating robot loop cycles</div>
       <div class="choice" onclick="select(this,'q6a')"><span class="choice-label">B</span>They control orthogonal dimensions — one controls rotation, the other controls forward velocity</div>
@@ -407,7 +407,7 @@ output = P_term + I_term = 1.5 + 0.198 = <span class="h">1.698</span></div>
     <div class="answer-box" id="q6a-ans">
       <div class="answer-label">Answer</div>
       <strong>B — orthogonal dimensions.</strong><br>
-      The heading PID outputs <em>rotation speed</em> (ω, rad/s) and the distance PID outputs <em>forward speed</em> (vx, m/s). These go into completely separate fields of <code>ChassisSpeeds(vx, vy, omega)</code>. Holonomic swerve can execute both independently and simultaneously — this is one of swerve's biggest advantages over tank drive, which cannot translate and rotate at the same time.
+      The heading PID outputs <em>rotation speed</em> (ω, rad/s) and the distance PID outputs <em>forward speed</em> (vx, m/s). These go into completely separate fields of <code>ChassisVelocities(vx, vy, omega)</code>. Holonomic swerve can execute both independently and simultaneously — this is one of swerve's biggest advantages over tank drive, which cannot translate and rotate at the same time.
     </div>
   </div>
 

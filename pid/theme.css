@@ -155,3 +155,7 @@ footer a:hover,.footer-links a:hover{color:var(--text)}
 
 /* Section links land below the sticky bars */
 html{scroll-padding-top:84px}
+
+/* Line the tab bar's first tab up with the page content (content is centered, 920px wide, 24px padding) */
+.sticky-nav{padding-left:max(8px,calc((100% - 920px)/2 + 8px))}
+@media(max-width:600px){.sticky-nav{padding-left:8px}}
