@@ -706,7 +706,7 @@ public class Arm implements Mechanism {
     <line x1="430" y1="35" x2="468" y2="62" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ah3)"/>
     <line x1="430" y1="115" x2="468" y2="88" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ah3)"/>
     <rect x="468" y="52" width="118" height="44" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
-    <text x="527" y="72" text-anchor="middle" font-size="11" fill="#1e40af" font-weight="600" font-family="system-ui">ChassisSpeeds</text>
+    <text x="527" y="72" text-anchor="middle" font-size="10" fill="#1e40af" font-weight="600" font-family="system-ui">ChassisVelocities</text>
     <text x="527" y="86" text-anchor="middle" font-size="9" fill="#3b82f6" font-family="system-ui">→ swerve kinematics</text>
     <line x1="586" y1="74" x2="624" y2="74" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#ah3)"/>
     <rect x="624" y="54" width="64" height="40" rx="6" fill="#f0f9ff" stroke="#3b82f6" stroke-width="1.5"/>
@@ -719,7 +719,7 @@ public class Arm implements Mechanism {
     <strong>1. Detect:</strong> Camera sees an AprilTag → PhotonVision returns yaw, pitch, and distance.<br>
     <strong>2. Aim (Heading PID):</strong> Setpoint = 0° yaw. Error = current yaw. Output = rotation speed (rad/s).<br>
     <strong>3. Drive (Distance PID):</strong> Setpoint = 1.0m. Error = current distance. Output = forward velocity (m/s).<br>
-    <strong>4. Combine:</strong> Both become one <code>ChassisSpeeds</code> → swerve kinematics converts to 8 motor setpoints.<br>
+    <strong>4. Combine:</strong> Both become one <code>ChassisVelocities</code> (called <code>ChassisSpeeds</code> before WPILib 2027) → swerve kinematics converts to 8 motor setpoints.<br>
     <strong>5. Fallback:</strong> Tag lost? Fall back to wheel odometry to hold last known pose.
   </div>
 
