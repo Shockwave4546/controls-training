@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shockwave Controls Training</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f8;--card:#fff;--ink:#17191d;--line:#dde0e6;--accent:#2457c5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111316;--card:#1a1d22;--ink:#eceef2;--line:#2d323a;--accent:#7aa5ff}}
+:root[data-theme=dark]{--bg:#111316;--card:#1a1d22;--ink:#eceef2;--line:#2d323a;--accent:#7aa5ff}
+body{font:16px/1.6 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px 16px;color:var(--ink);background:var(--bg);position:relative}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0;color:inherit;text-decoration:none}
+a.card:hover,a.card:focus-visible{border-color:var(--accent)}
+a.card b{color:var(--accent);font-size:18px}
+.theme-toggle{position:absolute;top:24px;right:16px;font:inherit;font-size:12.5px;padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{filter:brightness(.96)}
+@media print{.theme-toggle{display:none}}
+</style>
+<script>
+/* Light/dark toggle. Follows the system setting until the button is used, then remembers the choice on this device (key "theme"). */
+(function () {
+  var root = document.documentElement;
+  // Saved choice: window.name travels with this tab (works even when pages opened as files
+  // do not share storage); localStorage remembers it for later visits on the same address.
+  var saved = null;
+  var m = /(?:^|;)theme:(light|dark);/.exec(window.name || '');
+  if (m) saved = m[1];
+  if (!saved) { try { saved = localStorage.getItem('theme'); } catch (e) {} }
+  if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
+
+  function isDark() {
+    if (root.dataset.theme) return root.dataset.theme === 'dark';
+    return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function label(btn) {
+    btn.textContent = isDark() ? '\u2600 Light' : '\u263e Dark';
+    btn.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var host = document.querySelector('.page-head') || document.querySelector('.no-print') ||
+               document.querySelector('main') || document.body;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle' + (host.classList.contains('page-head') || host.tagName === 'MAIN' || host === document.body ? '' : ' inline');
+    label(btn);
+    btn.addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      window.name = (window.name || '').replace(/(^|;)theme:(light|dark);/g, '$1') + 'theme:' + next + ';';
+      label(btn);
+      document.dispatchEvent(new Event('themechange'));
+    });
+    host.appendChild(btn);
+    if (window.matchMedia) {
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+        label(btn);
+        document.dispatchEvent(new Event('themechange'));
+      });
+    }
+  });
+})();
+</script>
+</head>
+<body>
+<h1>Controls Training</h1>
+<p>Team 4546 · Dover Shockwave Robotics</p>
+<a class="card" href="motors/index.html"><b>1. Motors and Gears</b><br>Motor types, motor curves, gear ratios, kV and mechanism estimates.</a>
+<a class="card" href="pid/index.html"><b>2. PID Control</b><br>The three terms, a simulator, and swerve, arm and vision examples.</a>
+</body>
+</html>

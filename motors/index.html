@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRC Motors and Gears</title>
+<meta name="claude:search" content="An interactive FRC robotics lesson on brushed and brushless motors, 12 V motor curves, gear ratios and planetary gearboxes. Students explode motor cutaways, drag voltage and current-limit sliders, compare motors and stack gearbox stages. Animated diagrams and charts.">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#17191d;--sub:#5d6470;--line:#dde0e6;--accent:#2457c5;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--n:#e0524f;--s:#2f76d2;--cu:#d9822b;--steel:#9aa3ae;--steel2:#c9ced6;--dark:#3b414b;--ok:#0a7d27;--warn:#a86a00;--bad:#c62d2d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111316;--card:#1a1d22;--ink:#eceef2;--sub:#9aa1ad;--line:#2d323a;--accent:#7aa5ff;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--steel:#6d7682;--steel2:#444b55;--dark:#c2c8d2;--ok:#45c566;--warn:#e0a53a;--bad:#ff6f6f}}
+:root[data-theme=dark]{--bg:#111316;--card:#1a1d22;--ink:#eceef2;--sub:#9aa1ad;--line:#2d323a;--accent:#7aa5ff;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--steel:#6d7682;--steel2:#444b55;--dark:#c2c8d2;--ok:#45c566;--warn:#e0a53a;--bad:#ff6f6f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:16px}h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.25rem;margin:0 0 .4em}h3{font-size:1.02rem;margin:0 0 .3em}p{margin:.4em 0}ul{margin:.4em 0;padding-left:1.2em}
+.sub{color:var(--sub);font-size:.9rem}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;min-width:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))}.grid>*{min-width:0}.grid .card{margin:0}
+nav{position:sticky;top:30px;z-index:5;background:var(--bg);display:flex;gap:6px;padding:8px 0;overflow-x:auto;border-bottom:1px solid var(--line)}
+input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+button.see{background:var(--accent);color:var(--bg);border:0;border-bottom:4px solid color-mix(in srgb,var(--accent) 60%,#000);border-radius:10px;padding:12px 18px;font-weight:700;margin:6px 10px 6px 0;box-shadow:0 3px 8px rgba(0,0,0,.2);transition:transform .08s,filter .15s}
+button.see:hover{filter:brightness(1.1)}button.see:active{transform:translateY(3px);border-bottom-width:1px}button.see:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}label{display:flex;gap:8px;align-items:center}input[type=range]{width:180px;max-width:46vw;accent-color:var(--accent)}
+svg{display:block;width:100%;height:auto;max-width:100%}svg text{fill:var(--ink);font-family:inherit}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}th{white-space:normal!important;vertical-align:bottom}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}
+.eq{font-size:1.15rem;font-weight:600;text-align:center;background:var(--bg);border-radius:8px;padding:8px;margin:6px 0}
+.big{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}.stat{display:inline-block;margin-right:22px}.stat small{display:block;color:var(--sub);font-size:.8rem}
+.part{cursor:pointer}.part:hover{filter:brightness(1.12)}.part.sel{filter:drop-shadow(0 0 5px var(--accent))}
+details{margin-top:8px}summary{cursor:pointer;color:var(--accent)}section[hidden]{display:none}
+.key{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+math{font-size:1.1em}.eq{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px .4em;overflow-x:auto}
+.theme-toggle{position:absolute;top:16px;right:16px;font:inherit;font-size:12.5px;padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{filter:brightness(.96)}.theme-toggle.inline{position:static}
+@media print{.theme-toggle{display:none}}
+main{position:relative}
+</style>
+<script>
+/* Light/dark toggle. Follows the system setting until the button is used, then remembers the choice on this device (key "theme"). */
+(function () {
+  var root = document.documentElement;
+  // Saved choice: window.name travels with this tab (works even when pages opened as files
+  // do not share storage); localStorage remembers it for later visits on the same address.
+  var saved = null;
+  var m = /(?:^|;)theme:(light|dark);/.exec(window.name || '');
+  if (m) saved = m[1];
+  if (!saved) { try { saved = localStorage.getItem('theme'); } catch (e) {} }
+  if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
+
+  function isDark() {
+    if (root.dataset.theme) return root.dataset.theme === 'dark';
+    return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function label(btn) {
+    btn.textContent = isDark() ? '\u2600 Light' : '\u263e Dark';
+    btn.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var host = document.querySelector('.page-head') || document.querySelector('.no-print') ||
+               document.querySelector('main') || document.body;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle' + (host.classList.contains('page-head') || host.tagName === 'MAIN' || host === document.body ? '' : ' inline');
+    label(btn);
+    btn.addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      window.name = (window.name || '').replace(/(^|;)theme:(light|dark);/g, '$1') + 'theme:' + next + ';';
+      label(btn);
+      document.dispatchEvent(new Event('themechange'));
+    });
+    host.appendChild(btn);
+    if (window.matchMedia) {
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+        label(btn);
+        document.dispatchEvent(new Event('themechange'));
+      });
+    }
+  });
+})();
+</script>
+</head>
+<body>
+<style>.hublink{display:block;position:sticky;top:0;z-index:300;box-sizing:border-box;height:30px;padding:6px 16px;line-height:18px;font:13px/18px system-ui,sans-serif;background:#0f172a;color:#fff;text-decoration:none}@media print{.hublink{display:none}}</style>
+<a class="hublink" href="../index.html">← All training guides</a>
+<main>
+<p class="sub">Dover Shockwave Robotics · Training demo</p>
+<h1>FRC motors and gears</h1>
+<nav id="nav"></nav>
+
+<section id="s1">
+<div class="card"><h2>1. Brushed vs brushless</h2>
+<p>Both motors turn electricity into spin by pushing magnets against electromagnets. The difference is <b>what switches the current</b>.</p>
+<ul><li><b>Brushed (CIM):</b> magnets stay still, coils spin. Carbon brushes and a commutator switch the current mechanically.</li>
+<li><b>Brushless (NEO 2.0):</b> coils stay still, magnets spin around them. A motor controller switches the current electronically.</li></ul>
+<div class="row"><button id="play" aria-pressed="true">Pause</button><label>Slow motion <input id="spd" type="range" min="0.1" max="2" step="0.1" value="0.6"></label></div></div>
+<div class="grid">
+<div class="card"><h3>CIM: end view, running</h3><svg id="brushed" viewBox="0 0 320 300" role="img" aria-label="Animated brushed motor end view"></svg>
+<p class="sub">⊗ current going into the screen, ⊙ coming out. The dark blocks marked + and − are the brushes. Each coil flips direction as it crosses from one side to the other.</p></div>
+<div class="card"><h3>NEO 2.0: end view, running</h3><svg id="bldc" viewBox="0 0 320 300" role="img" aria-label="Animated brushless motor end view"></svg>
+<p class="sub">The controller energizes coils in three phases (A, B, C) just ahead of the magnets. Small dots are Hall sensors reporting rotor position.</p></div>
+</div>
+<div class="card"><h3>Why the CIM spins</h3>
+<ul><li><b>Push:</b> current in a coil makes it an electromagnet. The fixed N and S magnets push on it, which turns the center.</li>
+<li><b>Flip:</b> before a coil can settle in line with the magnets, its commutator segments move under the other brush and its current reverses.</li>
+<li><b>Repeat:</b> each side always carries current the same way, so the push is always in the same direction.</li></ul></div>
+
+<div class="card"><h3>Why the NEO spins: six-step switching</h3>
+<p>The motor has three windings, A, B and C. At each step the controller sends current <b>in one, out another</b>, and leaves the third off. That creates a magnetic field that jumps 60° ahead each step, and the magnet keeps chasing it.</p>
+<div class="row"><button id="sixplay" aria-pressed="true">Pause</button><button id="sixprev">◀ Step</button><button id="sixnext">Step ▶</button><span class="big" id="sixname" aria-live="off"></span></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))"><div><svg id="six" viewBox="0 0 320 300" role="img" aria-label="Three-phase motor with the energized coils and rotating field"></svg></div>
+<div><svg id="wye" viewBox="0 0 320 300" role="img" aria-label="Wiring of the three windings showing current direction"></svg></div></div>
+<div class="scroll"><table id="sixtbl"></table></div>
+<ul><li><b>Why not leave one step on?</b> The magnet would line up with the field and stop there.</li>
+<li><b>How does it know when to switch?</b> Hall sensors report where the magnets are.</li>
+<li><b>NEO has 7 magnet pole pairs,</b> so the six steps repeat 7 times per turn: 42 steps, matching its 42 encoder counts per revolution.</li>
+<li><b>How is speed set?</b> The controller switches the voltage on and off very fast (PWM) to change the average. As the motor speeds up, it generates a voltage that opposes the battery, which sets the top speed. This happens in the CIM too.</li>
+<li><b>Smoother option (FOC):</b> drive all three windings at once with smoothly changing currents. Kraken motors offer this.</li></ul>
+<p class="sub">Drawn with one magnet pole pair and the magnet in the middle so the switching is easy to see. The NEO puts its magnets outside, but the idea is the same.</p></div>
+
+<div class="card"><h3>CIM: breakaway view</h3><div class="row"><label>Pull apart <input id="ex1" type="range" min="0" max="1" step="0.01" value="1"></label><span class="sub">Tap a part.</span></div>
+<svg id="cut1" viewBox="0 0 900 320"></svg><p id="info1" aria-live="polite"></p></div>
+<div class="card"><h3>NEO 2.0: breakaway view</h3><div class="row"><label>Pull apart <input id="ex2" type="range" min="0" max="1" step="0.01" value="1"></label><span class="sub">Tap a part.</span></div>
+<svg id="cut2" viewBox="0 0 900 320"></svg><p id="info2" aria-live="polite"></p>
+<p class="sub">All motor drawings are simplified teaching schematics, not vendor engineering drawings. Slot, magnet and brush counts are reduced or typical values.</p></div>
+<div class="card scroll"><h3>Side by side</h3><table><tr><th></th><th>CIM (brushed)</th><th>NEO 2.0 (brushless)</th></tr>
+<tr><td>What spins</td><td>Coils (armature)</td><td>Magnets (outer can)</td></tr><tr><td>Current switching</td><td>Brushes + commutator</td><td>Motor controller</td></tr>
+<tr><td>Wear parts</td><td>Brushes, commutator, bearings</td><td>Bearings</td></tr><tr><td>Heat is made in</td><td>The spinning center</td><td>The fixed center</td></tr>
+<tr><td>Position feedback</td><td>None built in</td><td>Built-in Hall encoder</td></tr><tr><td>Wires to the controller</td><td>2 power</td><td>3 phase + sensor cable</td></tr></table>
+<details><summary>Something to think about: why can't a brushless motor run straight off the battery?</summary><p>Nothing inside it switches the current. A steady voltage would pull the magnets to one position and hold them there while the winding heats up.</p></details></div>
+<div class="card"><h2>Which one should we use?</h2>
+<p>Brushless is the usual choice for high-performance mechanisms, but it is not the answer to everything.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))">
+<div class="card"><h3>Brushed (CIM)</h3><p><b style="color:var(--ok)">Pros</b></p><ul>
+<li>Simple: two wires, no sensor cable, no phase wiring.</li><li>Spins straight from 12 V, handy for bench tests.</li><li>Simpler motor controllers.</li><li>A heavy steel body soaks up short bursts of heat.</li><li>Free if the team already owns them.</li></ul>
+<p><b style="color:var(--bad)">Cons</b></p><ul><li>Heavy: about 3 lb, vs 0.8 lb for a NEO 2.0.</li><li>Less efficient: about 65% peak.</li><li>Brushes wear and spark.</li><li>No built-in encoder.</li></ul></div>
+<div class="card"><h3>Brushless (NEO 2.0 and others)</h3><p><b style="color:var(--ok)">Pros</b></p><ul>
+<li>Much more power for its weight.</li><li>More efficient.</li><li>Built-in sensor for speed and position control.</li><li>No brushes to wear out.</li></ul>
+<p><b style="color:var(--bad)">Cons</b></p><ul><li>Needs a brushless controller, and can be damaged if wired like a brushed motor.</li><li>Motor plus controller usually costs more.</li><li>More wires and connectors that can fail.</li><li>Needs setup: CAN ID, current limit, firmware.</li><li>Light motors have less mass to absorb heat. Small ones such as the NEO 550 can burn out quickly when stalled.</li></ul></div></div>
+<div class="scroll"><table><tr><th>If you need...</th><th>Lean toward</th></tr>
+<tr><td>Drivetrain, elevator, arm, shooter</td><td>Brushless</td></tr>
+<tr><td>Precise position or speed</td><td>Brushless</td></tr>
+<tr><td>Quick prototype or bench demo</td><td>Brushed</td></tr>
+<tr><td>Simple on/off job, weight to spare, parts on the shelf</td><td>Brushed</td></tr></table></div>
+<p class="sub">Check the current game manual for which motors and controllers are legal.</p>
+<details><summary>Something to think about: our prototype intake needs to spin for ten minutes today. Which motor?</summary><p>Either works. A brushed motor you already have is fine for a test. For the competition robot, weigh space, weight, control needs and what spares you can carry.</p></details></div>
+</section>
+
+<section id="s2" hidden>
+<div class="card"><h2>2. Motor curves: published vs usable</h2>
+<ul><li>A published curve covers the whole range, from free speed (no load) to stall (not moving), at a fixed 12 V.</li>
+<li>On a robot you get 0 to 12 V, and a current limit and breaker cap how far toward stall you can go.</li>
+<li><b>Dashed</b> = full 12 V curve from the published specs. <b>Solid</b> = what you can use with your settings.</li></ul>
+<div class="row"><label>Voltage <input id="v" type="range" min="1" max="12" step="0.1" value="12"> <b id="vo"></b></label>
+<label>Motor current limit <input id="lim" type="range" min="10" max="500" step="5" value="40"> <b id="lo"></b></label></div>
+<div class="row"><button id="full" aria-pressed="false">Show full 12 V (no current limit)</button><button id="match" aria-pressed="true">Robot setting (12 V, 40 A)</button><button id="m80" aria-pressed="false">12 V, 80 A</button></div>
+<div class="row"><span>Data:</span><button class="src" data-s="0" aria-pressed="true">Vendor published</button><button class="src" data-s="1" aria-pressed="false">Dyno-based (ReCalc)</button></div>
+<p class="sub" id="srcnote"></p></div>
+<details class="card"><summary><b>Why do vendor and dyno numbers differ?</b></summary>
+<ul><li><b>Stall is usually estimated, not measured.</b> Holding a big motor stalled at hundreds of amps would cook it. CTRE's 2024 test measured up to about 65 A, then extended straight lines to stall.</li>
+<li><b>A small difference in slope grows</b> when the line is stretched far past the measured points.</li>
+<li><b>Test setups differ:</b> controller, current limits, power supply, wiring, motor temperature and how the data is fitted. REV also notes that results vary with the dynamometer and analysis.</li>
+<li><b>Some "published" numbers are theory.</b> REV gave the original NEO two sets: measured under robot-like limits (2.6 Nm, 105 A) and theoretical (3.75 Nm, 150 A).</li></ul>
+<div class="scroll"><table id="difftbl"></table></div>
+<p><b>The takeaway:</b> at robot current limits the two sets are much closer than the stall numbers suggest. For NEO Vortex, the likeliest reason for the big stall gap is where each side ends the line, though REV's pages we checked don't say how its 211 A was set.</p>
+<p class="sub">When planning, use the lower torque to ask "will it be strong enough?" and the higher one to ask "can it break something?" Sources: <a href="https://ctre.download/files/datasheet/Motor%20Performance%20Analysis%20Report.pdf">CTRE test report</a> (a competitor of REV) · <a href="https://docs.revrobotics.com/brushless/neo/compare">REV motor comparison</a> · <a href="https://www.revrobotics.com/content/docs/REV-21-1650-DS.pdf">REV NEO data sheet</a>.</p>
+<details><summary>Something to think about: two tests disagree. How could we find out for our robot?</summary><p>Test at the current limit you will really use: lift a known weight on a known arm, and log speed and current from the motor controller.</p></details></details>
+
+<div class="card"><h3>One motor, full picture</h3><div class="row" id="one"></div><div id="mark" aria-live="polite"></div><div id="stats"></div><div class="grid" id="four"></div></div>
+<div class="card"><h3>Compare up to 4 motors</h3><div class="row" id="many"></div><div class="row" id="metric"></div><div id="cmp" style="max-width:680px;margin:auto"></div></div>
+<div class="card scroll"><h3>Full values: 12 V, no current limit</h3><table id="ftbl"></table>
+<p class="sub">These are the dashed curves. Peak power and peak efficiency are calculated from the other four specs, so they can differ a little from a vendor's own figures. This table does not move with the sliders.</p>
+<p class="sub">*NEO 2.0: REV publishes 5676 RPM, 3.75 Nm and 150 A (stall figures labeled theoretical). Together these work out to more than 100% efficiency, so this page uses the original NEO's dyno test figures from ReCalc instead.</p></div>
+<div class="card scroll"><h3>All motors at your settings</h3><table id="tbl"></table>
+<p class="sub">Peak efficiency and peak power are the best points reachable within the voltage and current limit.</p></div>
+<div class="grid">
+<div class="card"><h3>What each curve tells you</h3><ul>
+<li><b>Free speed:</b> fastest spin, zero useful torque. Scales with voltage.</li>
+<li><b>Torque:</b> twisting force. Highest at stall, and proportional to current.</li>
+<li><b>Current:</b> what you pay for torque. It becomes heat when the motor is stalled.</li>
+<li><b>Power:</b> torque × speed. With no limit, it peaks at half of free speed.</li>
+<li><b>Efficiency:</b> power out ÷ power in. It peaks near free speed, not at peak power.</li></ul></div>
+<div class="card"><h3>How these curves are made</h3>
+<p class="sub">Calculated from each motor's free speed, free current, stall torque and stall current with the standard DC motor model. It ignores heating, battery sag, wiring resistance and controller losses, so a real robot does somewhat worse. The slider limits motor (stator) current. A breaker or supply limit acts on battery current, which is lower than motor current at low speed.</p>
+<details><summary>Something to think about: at 40 A, why does a bigger stall torque not mean more torque?</summary><p>At the same current, torque depends on the motor's torque constant (Nm per amp). A fast motor with a huge stall figure can give less torque per amp than a slower one.</p></details></div></div>
+</section>
+
+<section id="s3" hidden>
+<div class="card"><h2>3. Gear ratio</h2>
+<p>Teeth pass one for one. A small gear driving a big gear must turn several times to move the big gear once. The same push at the teeth acts on a longer radius, so torque goes up.</p>
+<div class="eq"><math displaystyle="true"><mi>G</mi><mo>=</mo><mfrac><msub><mi>N</mi><mtext>driven</mtext></msub><msub><mi>N</mi><mtext>driving</mtext></msub></mfrac></math></div>
+<div class="eq"><math displaystyle="true"><msub><mi>ω</mi><mtext>out</mtext></msub><mo>=</mo><mfrac><msub><mi>ω</mi><mtext>in</mtext></msub><mi>G</mi></mfrac></math></div>
+<div class="eq"><math displaystyle="true"><msub><mi>τ</mi><mtext>out</mtext></msub><mo>=</mo><msub><mi>τ</mi><mtext>in</mtext></msub><mo>×</mo><mi>G</mi><mo>×</mo><mi>η</mi></math></div><p class="sub" style="text-align:center;margin-top:0"><i>G</i> gear ratio · <i>N</i> number of teeth · <i>ω</i> speed · <i>τ</i> torque · <i>η</i> efficiency</p>
+<p class="sub">You trade speed for torque. A gearbox adds no power, and loses a little. Stages multiply: 3:1 then 4:1 = 12:1.</p></div>
+<div class="card"><div class="row"><label>Driving teeth <input id="t1" type="range" min="10" max="30" value="12"> <b id="t1o"></b></label><label>Driven teeth <input id="t2" type="range" min="10" max="72" value="36"> <b id="t2o"></b></label></div>
+<svg id="spur" viewBox="0 0 640 320"></svg><div id="spurstats"></div></div>
+<div class="card"><h3>Try it with a real motor</h3><div class="row"><label>Motor <select id="gm"></select></label><label>Total ratio <input id="gr" type="range" min="1" max="125" value="12"> <b id="gro"></b></label></div><div id="gstats"></div>
+<p class="sub">12 V, 40 A motor current limit, vendor data, 90% gearbox efficiency assumed.</p>
+<details><summary>Something to think about: you double the ratio on an arm. What happens?</summary><p>About twice the torque and half the speed. For the same load, the motor draws less current and runs cooler, but the arm takes twice as long.</p></details></div>
+</section>
+
+<section id="s4" hidden>
+<div class="card"><h2>4. REV MAXPlanetary: 3:1, 4:1, 5:1</h2>
+<p>In each cartridge the motor turns the <b>sun</b> gear, the outer <b>ring</b> is fixed, and the <b>planets</b> carry the output.</p>
+<div class="eq"><math displaystyle="true"><mi>G</mi><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><msub><mi>N</mi><mtext>ring</mtext></msub><msub><mi>N</mi><mtext>sun</mtext></msub></mfrac></math></div><p class="sub" style="text-align:center;margin-top:0"><i>G</i> gear ratio · <i>N</i> number of teeth</p>
+<p class="sub">Same ring size, smaller sun = bigger reduction. Tooth counts below are illustrative, not REV's. All three suns turn at the same speed.</p></div>
+<div class="grid" id="plan" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))"></div>
+<div class="card"><h3>Stack builder</h3><div class="row"><label>Motor <select id="pm"></select></label><label>Stage 1 <select class="st"></select></label><label>Stage 2 <select class="st"></select></label><label>Stage 3 <select class="st"></select></label><label>Current limit <input id="pl" type="range" min="10" max="120" step="5" value="80"> <b id="plo"></b></label></div>
+<div id="pres" aria-live="polite"></div><div class="scroll"><table id="ptbl"></table></div></div>
+<div class="card scroll"><h3>Why there is a maximum total ratio</h3>
+<p>Each stage multiplies torque, but the last cartridge and output shaft are the same size parts. Past some ratio, a stalled motor can twist them until they break.</p>
+<table><tr><th>Motor (REV chart)</th><th>Highest allowed</th><th>Not recommended</th><th>Not allowed</th></tr>
+<tr><td>NEO, NEO Vortex, Falcon 500, Kraken X60</td><td>144:1</td><td>9×9 (81:1)</td><td>180:1 and up</td></tr>
+<tr><td>NEO 550</td><td>225:1</td><td>9×9, 243:1</td><td>324:1 and up</td></tr>
+<tr><td>775pro / RedLine</td><td>225:1</td><td>9×9, 243:1, 324:1</td><td>405:1</td></tr></table>
+<table><tr><th>Part (static rating at stage output)</th><th>Torque</th></tr><tr><td>3:1 cartridge</td><td>tested to 290 Nm, no failure</td></tr><tr><td>4:1 cartridge</td><td>fails at 270 Nm</td></tr><tr><td>5:1 cartridge</td><td>fails at 240 Nm</td></tr><tr><td>9:1 cartridge</td><td>fails at 180 Nm</td></tr><tr><td>1/2" hex socket output</td><td>fails at 250 Nm</td></tr></table>
+<ul><li>REV's assembly guide puts the highest reduction closest to the motor.</li><li>Shock loads and side loads on the shaft lower what the gearbox survives.</li><li>REV's chart assumes the default current limit. Raising it raises the torque.</li></ul>
+<p class="sub">Source: <a href="https://docs.revrobotics.com/ion-build/motion/maxplanetary-system/load-ratings">REV MAXPlanetary load ratings</a>. Check it before building; REV says updated charts are coming.</p></div>
+</section>
+
+<section id="s5" hidden>
+<div class="card"><h2>5. kV quick check</h2>
+<p><b>kV</b> is how many RPM a motor gives per volt with <b>no load</b>. It picks a starting point. Torque tells you whether you will actually get there.</p>
+<div class="eq"><math displaystyle="true"><msub><mi>ω</mi><mtext>no load</mtext></msub><mo>=</mo><msub><mi>k</mi><mtext>V</mtext></msub><mo>×</mo><mi>V</mi></math></div>
+<div class="eq"><math displaystyle="true"><msub><mi>ω</mi><mtext>loaded</mtext></msub><mo>≈</mo><msub><mi>k</mi><mtext>V</mtext></msub><mo>×</mo><mrow><mo>(</mo><mi>V</mi><mo>−</mo><mi>I</mi><mi>R</mi><mo>)</mo></mrow></math></div><p class="sub" style="text-align:center;margin-top:0"><i>ω</i> speed (RPM) · <i>k</i><sub>V</sub> kV · <i>V</i> voltage · <i>I</i> current · <i>R</i> winding resistance</p>
+<p class="sub">Making torque takes current, and pushing current through the windings uses up some of the voltage. Only what is left makes speed.</p></div>
+<div class="card scroll"><h3>Example: NEO Vortex (kV 565), 3000 RPM, 0.8 Nm load</h3>
+<table><tr><th>Situation</th><th>Result</th></tr>
+<tr><td>Apply <math><mi>V</mi><mo>=</mo><mfrac><mn>3000</mn><mn>565</mn></mfrac><mo>=</mo><mtext>5.3 V</mtext></math></td><td>About 50 A, only about 1400 RPM</td></tr>
+<tr><td>Apply about 8.0 V</td><td>About 3000 RPM</td></tr>
+<tr><td>Limit the motor to 40 A</td><td>Only about 0.63 Nm: can't hold the load</td></tr></table></div>
+<div class="card"><h3>Check your own mechanism</h3>
+<div class="row"><label>Motor <select id="km"></select></label><label>Gear ratio <input id="kg" type="number" min="1" max="500" step="0.5" value="1" style="width:90px"></label></div>
+<p style="color:var(--s2);font-weight:700;font-size:1.1rem;margin:4px 0" id="kvsel" aria-live="polite"></p>
+<p class="sub" style="margin:4px 0">kV for every motor (free speed ÷ 12 V). Tap one to select it.</p>
+<div id="kvall" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>
+<p class="sub">*NEO 2.0 is from dyno figures. REV's published free speed gives about 473.</p>
+<div class="row"><label>Target output RPM <input id="kr" type="number" min="1" step="50" value="3000" style="width:100px"></label><label>Output load torque (Nm) <input id="kt" type="number" min="0" step="0.1" value="0.8" style="width:90px"></label></div>
+<div class="row"><label>Motor current limit <input id="kl" type="range" min="10" max="120" step="5" value="80"> <b id="klo"></b></label></div>
+<div id="kres" aria-live="polite"></div>
+<p class="sub">Uses vendor figures (dyno figures for NEO 2.0) and assumes 90% efficiency when the ratio is above 1. It ignores battery sag and wiring resistance, so real results will be somewhat worse.</p></div>
+<div class="card" style="border-left:4px solid var(--s2)"><h3>Don't forget friction and getting started</h3>
+<ul><li><b>Friction:</b> the calculator does not add it for you. Include it in the load torque. The 90% gearbox figure does not cover friction in your slides, bearings or belts.</li>
+<li><b>Starting:</b> breaking loose often takes more force than keeping something moving.</li>
+<li><b>Speeding up:</b> needs extra torque on top of that. A load that only just balances will not accelerate.</li>
+<li><b>Measure it:</b> pull the real mechanism with a luggage or spring scale, where it starts to move and while it moves. Force × radius = torque.</li></ul></div>
+<div class="grid"><div class="card"><h3>When kV alone works well</h3><ul>
+<li><b>Closed-loop velocity control:</b> the controller measures speed and raises voltage until it reaches the target, if there is voltage and current to spare.</li>
+<li><b>Light loads:</b> little voltage is lost.</li>
+<li><b>First estimates:</b> is this motor and ratio in the right range?</li></ul></div>
+<div class="card"><h3>What kV does not tell you</h3><ul><li>How much torque the mechanism needs.</li><li>How fast it gets up to speed.</li><li>How hot the motor gets.</li><li>What happens as the battery sags.</li></ul></div></div>
+<div class="card"><h3>Check it on the real robot</h3>
+<p>The kV check says whether you are in range. The robot's readings show what really happens, friction included. Then tune the control scheme.</p>
+<ul><li><b>Where to look:</b> the Driver Station shows battery voltage. For one motor, log it from the motor controller. On SPARKs: current = <code>getOutputCurrent()</code>, motor voltage = <code>getAppliedOutput() × getBusVoltage()</code>.</li>
+<li><b>Which current:</b> compare the motor controller's motor current with the curves. Current at the power distribution hub is on the supply side and reads lower at partial throttle.</li>
+<li><b>When to read:</b> use the steady-speed part of the move. A spike at startup is normal.</li>
+<li><b>If current is well above the estimate at the same speed:</b> check for friction, binding or a heavier load than you assumed.</li></ul></div>
+<div class="card"><details><summary>Something to think about: we have enough current. Why are we still below target speed?</summary><p>Not enough spare voltage. You need more than RPM ÷ kV, because current × resistance is taken out first.</p></details></div>
+</section>
+<section id="s6" hidden>
+<div class="card"><h2>6. Practical use: estimate a real mechanism</h2>
+<p>Three questions, in order:</p>
+<ol><li>What <b>force</b> do we need, including friction?</li><li>What <b>torque</b> is that at the output? <b>Force × distance from the shaft</b></li><li>Can the <b>motor and ratio</b> deliver it at the speed we want?</li></ol></div>
+<div class="card"><h3>Warm-up: what is 0.8 Nm?</h3>
+<svg viewBox="0 0 360 150" style="max-width:420px" role="img" aria-label="A drum of 1 inch radius lifting a weight on a rope"><circle cx="90" cy="55" r="40" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><circle cx="90" cy="55" r="5" fill="var(--ink)"/><line x1="90" y1="55" x2="130" y2="55" stroke="var(--s2)" stroke-width="3"/><text x="108" y="72" text-anchor="middle" font-size="12">r = 1 in</text><line x1="130" y1="55" x2="130" y2="108" stroke="var(--ink)" stroke-width="2"/><rect x="108" y="108" width="44" height="30" rx="4" fill="var(--s1)"/><path d="M175 80v40m-7-10 7 10 7-10" fill="none" stroke="var(--s2)" stroke-width="3"/><text x="192" y="106" font-size="13">force = weight</text><path d="M60 22a46 46 0 0 0-14 36m-6-10 6 11 8-9" fill="none" stroke="var(--s2)" stroke-width="2.5"/><text x="8" y="16" font-size="12">torque</text></svg>
+<div class="eq"><math displaystyle="true"><mi>F</mi><mo>=</mo><mfrac><mi>τ</mi><mi>r</mi></mfrac></math></div><div class="eq"><math displaystyle="true"><mi>F</mi><mo>=</mo><mfrac><mtext>0.8 Nm</mtext><mtext>0.0254 m</mtext></mfrac></math><math displaystyle="true"><mo>=</mo><mtext>31.5 N</mtext><mo>≈</mo><mtext>7 lb</mtext></math></div>
+<p>0.8 Nm on a 1 in radius drum holds about <b>7 lb</b> directly. Through a 10:1 gearbox at 90% efficiency it holds about <b>64 lb</b>, at one tenth of the speed.</p></div>
+<div class="card"><h3>Try a mechanism</h3>
+<div class="row" id="mpick"></div>
+<p id="mwhat"></p>
+<div id="mfig" style="max-width:340px"></div>
+<div class="row"><label>Motor <select id="pu_m"></select></label><label>How many <select id="pu_n"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Gear ratio <input id="pu_g" type="number" min="1" max="500" step="0.5" style="width:90px"></label></div>
+<div class="row" id="min"></div>
+<div class="row"><label>Current limit per motor <input id="pu_l" type="range" min="10" max="80" step="5"> <b id="pu_lo"></b></label></div>
+<div id="mout" aria-live="polite"></div>
+<p class="sub">Hand estimate with vendor figures (dyno for NEO 2.0), 12 V at the motor, and 90% efficiency for any ratio above 1. Real robots are slower: battery sag, wiring and extra friction.</p></div>
+<div class="card"><h3>Next step: check it in ReCalc</h3>
+<p><b>Worth teaching?</b> Yes, after the students have done one estimate by hand, so they can tell when an answer looks wrong.</p>
+<div class="eq">hand estimate → ReCalc → real robot</div>
+<div id="rc"></div>
+<ul><li>ReCalc asks for <b>diameter</b> where this page uses radius.</li><li>It models battery resistance and acceleration, so expect somewhat different answers from ours.</li><li>It does not know your friction. Measure it and allow for it.</li></ul></div>
+<div class="card"><details><summary>Something to think about: we doubled the gear ratio. What happens to speed, torque and current?</summary><p>Top speed is about halved, output torque for the same current is about doubled, and the current needed for the same load drops.</p></details></div>
+</section>
+
+
+<p class="sub">Motor data sources: <a href="https://www.revrobotics.com/rev-21-1653/">REV NEO 2.0</a> · <a href="https://www.revrobotics.com/rev-21-1652/">NEO Vortex</a> · <a href="https://www.revrobotics.com/content/docs/REV-21-1651-DS.pdf">NEO 550</a> · <a href="https://docs.wcproducts.com/welcome/frc-build-system/electronics-and-pneumatics/brushless-motors">Kraken X60 and X44</a> · <a href="https://www.thethriftybot.com/products/pulsar-775">Pulsar 775</a> · <a href="https://reca.lc/motors">ReCalc (CIM, 775pro, RedLine, dyno set)</a>. Collected December 2026.</p>
+<p class="sub" id="aicredit" style="border-top:1px solid var(--line);padding-top:10px">Claude, an AI assistant made by Anthropic, researched and collected the motor data and information, and drafted this guide, including its text, diagrams and calculators. Shockwave mentors chose the topics, content and material, structure, format, visual style and interactive features, and review the guide before it is used with students.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg', TAU=Math.PI*2;
+function el(p,tag,a={},txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+const pol=(cx,cy,r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+function sector(cx,cy,r0,r1,a0,a1){const L=a1-a0>Math.PI?1:0,p=(r,a)=>pol(cx,cy,r,a).map(v=>v.toFixed(2)).join(' ');return `M${p(r1,a0)}A${r1} ${r1} 0 ${L} 1 ${p(r1,a1)}L${p(r0,a1)}A${r0} ${r0} 0 ${L} 0 ${p(r0,a0)}Z`}
+
+/* tabs */
+const TABS=[['s1','1 · Motors'],['s2','2 · Motor curves'],['s3','3 · Gear ratio'],['s4','4 · MAXPlanetary'],['s5','5 · kV check'],['s6','6 · Practical use']];
+function show(id){if(!TABS.some(t=>t[0]===id))id='s1';TABS.forEach(([t])=>{$(t).hidden=t!==id;$('b'+t).setAttribute('aria-pressed',t===id)})}
+TABS.forEach(([id,n])=>{const b=document.createElement('button');b.id='b'+id;b.textContent=n;b.onclick=()=>{show(id);try{history.replaceState(null,'','#'+id)}catch(e){}scrollTo(0,0)};$('nav').appendChild(b)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
+
+/* brushed end view */
+const B=$('brushed');
+el(B,'circle',{cx:160,cy:150,r:132,fill:'var(--steel)'});el(B,'circle',{cx:160,cy:150,r:120,fill:'var(--card)'});
+[[Math.PI*.68,Math.PI*1.32,'var(--n)','N'],[-Math.PI*.32,Math.PI*.32,'var(--s)','S']].forEach(([a,b,c,t],i)=>{el(B,'path',{d:sector(160,150,94,120,a,b),fill:c});el(B,'text',{x:i?267:53,y:156,'text-anchor':'middle','font-weight':700,style:'fill:#fff','font-size':18},t)});
+const arm=el(B,'g');const cond=[];
+el(arm,'circle',{cx:160,cy:150,r:86,fill:'var(--steel2)'});
+for(let i=0;i<8;i++){const a=i*TAU/8,[x,y]=pol(160,150,68,a);const c=el(arm,'circle',{cx:x,cy:y,r:14,fill:'var(--cu)'});const t=el(B,'text',{'text-anchor':'middle','font-size':22,'font-weight':700,style:'fill:#111'});cond.push({a,t,c});
+ el(arm,'path',{d:sector(160,150,18,34,a-.36,a+.36),fill:'var(--cu)'})}
+el(arm,'circle',{cx:160,cy:150,r:10,fill:'var(--dark)'});
+[-1,1].forEach(s=>{el(B,'rect',{x:149,y:s<0?98:184,width:22,height:18,rx:3,fill:'var(--dark)'});el(B,'text',{x:160,y:s<0?111:197,'text-anchor':'middle','font-size':14,'font-weight':700,style:'fill:var(--card)'},s<0?'+':'−')});
+el(B,'text',{x:160,y:294,'text-anchor':'middle','font-size':12},'Gray can + N/S magnets: fixed. Center: spins.');
+
+/* brushless end view */
+const L=$('bldc');
+const rot=el(L,'g');el(rot,'circle',{cx:160,cy:150,r:134,fill:'var(--steel)'});el(rot,'circle',{cx:160,cy:150,r:122,fill:'var(--card)'});
+for(let i=0;i<14;i++){const a=i*TAU/14;el(rot,'path',{d:sector(160,150,104,122,a-.205,a+.205),fill:i%2?'var(--s)':'var(--n)'});const[x,y]=pol(160,150,113,a);el(rot,'text',{x,y:y+4,'text-anchor':'middle','font-size':11,'font-weight':700,style:'fill:#fff'},i%2?'S':'N')}
+el(rot,'circle',{cx:160,cy:44-8,r:4,fill:'var(--dark)'});
+el(L,'circle',{cx:160,cy:150,r:42,fill:'var(--steel2)'});
+const teeth=[],PH=['A','A','B','B','C','C','A','A','B','B','C','C'];
+for(let k=0;k<12;k++){const a=k*TAU/12;el(L,'path',{d:sector(160,150,40,74,a-.09,a+.09),fill:'var(--steel2)'});el(L,'path',{d:sector(160,150,88,98,a-.2,a+.2),fill:'var(--steel2)'});
+ const base=el(L,'path',{d:sector(160,150,56,90,a-.2,a+.2),fill:'var(--cu)'}),glow=el(L,'path',{d:sector(160,150,56,90,a-.2,a+.2)});const[x,y]=pol(160,150,73,a);el(L,'text',{x,y:y+4,'text-anchor':'middle','font-size':12,'font-weight':700,style:'fill:#fff;paint-order:stroke;stroke:#222;stroke-width:3px'},PH[k]);teeth.push({a,glow})}
+el(L,'circle',{cx:160,cy:150,r:12,fill:'var(--dark)'});
+const halls=[0,1,2].map(i=>{const a=Math.PI/12+i*TAU/21*1,[x,y]=pol(160,150,98,a);return{a,d:el(L,'circle',{cx:x,cy:y,r:5,stroke:'var(--ink)'})}});
+el(L,'text',{x:160,y:298,'text-anchor':'middle','font-size':12},'Coils: fixed. Outer can + magnets: spins.');
+
+/* breakaway cutaways */
+const MET='var(--steel)',MET2='var(--steel2)',CU='var(--cu)',DK='var(--dark)';
+const R=(g,x,y,w,h,f,rx=2)=>el(g,'rect',{x,y,width:w,height:h,fill:f,rx,stroke:'var(--ink)','stroke-opacity':.35});
+const mirror=(g,x,w,r0,r1,f,rx)=>{R(g,x,160-r1,w,r1-r0,f,rx);R(g,x,160+r0,w,r1-r0,f,rx)};
+const bearing=(g,x,w)=>{mirror(g,x,w,9,26,MET2);[160-17,160+17].forEach(y=>el(g,'circle',{cx:x+w/2,cy:y,r:Math.min(7,w/2-1),fill:DK}))};
+function cutaway(svgId,infoId,sliderId,parts){const S=$(svgId),info=$(infoId);el(S,'line',{x1:20,x2:880,y1:160,y2:160,stroke:'var(--sub)','stroke-dasharray':'8 5'});
+ const gs=parts.map((p,i)=>{const g=el(S,'g',{class:'part',tabindex:0,role:'button','aria-label':p.name});p.draw(g);const lab=el(g,'text',{x:p.lx,y:p.ly,'text-anchor':'middle','font-size':17,'font-weight':600},p.name);
+  const pick=()=>{S.querySelectorAll('.part').forEach(e=>e.classList.remove('sel'));g.classList.add('sel');info.innerHTML=`<b>${p.name}.</b> ${p.text}`};g.onclick=pick;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};return{g,p,lab}});
+ const upd=()=>{const e=+$(sliderId).value;gs.forEach(({g,p,lab})=>{g.setAttribute('transform',`translate(${p.dx*e},0)`);lab.style.opacity=e>.7?1:0})};$(sliderId).oninput=upd;upd();info.innerHTML='<span class="sub">Slide to 0 to see it assembled.</span>'}
+cutaway('cut1','info1','ex1',[
+{name:'Steel can + magnets',dx:-190,lx:435,ly:42,text:'The fixed part (stator). Permanent magnets line the can, and the steel shell completes the magnetic path. It stays still.',draw:g=>{mirror(g,330,210,80,92,MET);mirror(g,360,140,56,80,'var(--n)')}},
+{name:'Front end cap',dx:-250,lx:315,ly:290,text:'Closes the output end, holds a bearing that keeps the shaft centered, and carries the mounting holes.',draw:g=>{mirror(g,300,30,26,92,MET2);bearing(g,308,18)}},
+{name:'Armature + commutator',dx:60,lx:430,ly:290,text:'The spinning part (rotor): shaft, stacked steel plates, copper windings and the segmented commutator at the back. Each segment connects to a coil.',draw:g=>{R(g,230,153,355,14,DK);mirror(g,352,156,10,52,CU,14);mirror(g,370,120,10,44,MET);for(let x=380;x<490;x+=14)mirror(g,x,6,12,48,CU);mirror(g,512,34,8,28,CU);[521,530,539].forEach(x=>mirror(g,x,1.5,8,28,DK))}},
+{name:'Brush end cap',dx:190,lx:560,ly:42,text:'Springs press carbon brushes against the commutator. As it spins, the brushes hand current from coil to coil. The rubbing wears brushes and makes sparks and heat.',draw:g=>{mirror(g,552,30,26,92,MET2);bearing(g,556,18);mirror(g,514,28,29,50,DK);[54,60,66,72].forEach(r=>mirror(g,518,20,r,r+3,MET));mirror(g,512,40,76,80,MET2);R(g,582,86,22,10,CU);R(g,582,224,22,10,CU)}}]);
+cutaway('cut2','info2','ex2',[
+{name:'Mount face + bearing',dx:-210,lx:330,ly:42,text:'Bolts to the gearbox or frame, holds the front bearing, and supports the fixed stator.',draw:g=>{mirror(g,312,26,26,92,MET2);bearing(g,316,18);mirror(g,338,30,26,34,MET2)}},
+{name:'Stator + windings',dx:-60,lx:420,ly:290,text:'The fixed center: laminated steel teeth wound with copper in three phases. Heat is made here, where a temperature sensor watches it.',draw:g=>{mirror(g,368,100,26,38,MET2);mirror(g,372,92,38,72,CU,16);mirror(g,386,64,38,70,MET);for(let x=392;x<446;x+=14)mirror(g,x,6,40,74,CU)}},
+{name:'Rotor can + magnets + shaft',dx:120,lx:430,ly:42,text:'The only moving assembly. The outer can carries neodymium magnets around the stator, and turns the splined output shaft through the center. NEO 2.0 uses a 15-tooth spline.',draw:g=>{R(g,238,151,270,18,DK);for(let x=244;x<296;x+=7)R(g,x,147,3,26,DK);mirror(g,366,142,84,94,MET);mirror(g,376,112,75,84,'var(--s)');R(g,492,66,16,188,MET)}},
+{name:'Sensors + rear bearing',dx:240,lx:535,ly:290,text:'Hall sensors tell the controller where the magnets are, so it can energize the right coils. This also acts as the built-in encoder.',draw:g=>{R(g,508,152,14,16,'var(--n)');mirror(g,524,18,12,30,MET2);bearing(g,524,18);mirror(g,544,8,16,80,'#2e8b57');[0,1].forEach(i=>R(g,537,i?206:104,7,10,DK));mirror(g,552,14,10,86,MET2)}}]);
+
+/* six-step commutation */
+const STEPS=[['A','B',-30],['A','C',30],['B','C',90],['B','A',150],['C','A',210],['C','B',270]],AX={A:0,B:120,C:240},D=Math.PI/180;
+const X=$('six'),Y=$('wye');const xy=(a,r)=>pol(160,150,r,-a*D);
+el(X,'circle',{cx:160,cy:150,r:132,fill:'none',stroke:'var(--steel)','stroke-width':10});
+const slots=[];for(const p of'ABC')[0,180].forEach((o,j)=>{const a=AX[p]+o,[x,y]=xy(a,104);const c=el(X,'circle',{cx:x,cy:y,r:23,stroke:'var(--ink)'});el(X,'text',{x,y:y+6,'text-anchor':'middle','font-size':16,'font-weight':700},p+(j?'′':''));const[tx,ty]=xy(a,68);const t=el(X,'text',{x:tx,y:ty+5,'text-anchor':'middle','font-size':15,'font-weight':700});slots.push({p,j,c,t})});
+const mag=el(X,'g');el(mag,'rect',{x:160,y:134,width:50,height:32,fill:'var(--n)'});el(mag,'rect',{x:110,y:134,width:50,height:32,fill:'var(--s)'});
+el(mag,'text',{x:196,y:156,'font-size':16,'font-weight':700,style:'fill:#fff'},'N');el(mag,'text',{x:114,y:156,'font-size':16,'font-weight':700,style:'fill:#fff'},'S');
+const fld=el(X,'g');el(fld,'line',{x1:160,y1:150,x2:232,y2:150,stroke:'var(--s4)','stroke-width':6});el(fld,'path',{d:'M244 150L228 140L228 160Z',fill:'var(--s4)'});
+el(X,'text',{x:160,y:296,'text-anchor':'middle','font-size':13},'yellow arrow = stator field, bar = magnet');
+const legs={};for(const p of'ABC'){const a=AX[p],[x,y]=xy(a,112),[lx,ly]=xy(a,136);const line=el(Y,'line',{x1:160,y1:150,x2:x,y2:y,'stroke-linecap':'round'}),dot=el(Y,'circle',{cx:x,cy:y,r:9});el(Y,'text',{x:lx,y:ly+6,'text-anchor':'middle','font-size':18,'font-weight':700},p);const flow=el(Y,'line',{x1:160,y1:150,x2:x,y2:y,stroke:'var(--card)','stroke-width':4,'stroke-dasharray':'8 14','stroke-linecap':'round'});legs[p]={line,dot,flow}}
+el(Y,'circle',{cx:160,cy:150,r:9,fill:'var(--ink)'});const wl=el(Y,'text',{x:160,y:296,'text-anchor':'middle','font-size':13});
+let ang=-120,sixOn=!matchMedia('(prefers-reduced-motion: reduce)').matches,shown=-1,dash=0;
+const stepOf=a=>((Math.floor((a+120)/60)%6)+6)%6;
+function drawSix(dt){if(sixOn){ang+=dt*45;dash+=dt*40}const k=stepOf(ang),[i,o,f]=STEPS[k];
+ mag.setAttribute('transform',`rotate(${-ang} 160 150)`);for(const p of'ABC'){const g=legs[p],on=p===i||p===o,col=p===i?'var(--s2)':p===o?'var(--s3)':'var(--steel2)';g.line.setAttribute('stroke',col);g.line.setAttribute('stroke-width',on?14:8);g.dot.setAttribute('fill',col);g.flow.setAttribute('visibility',on?'visible':'hidden');g.flow.setAttribute('stroke-dashoffset',p===i?dash:-dash)}
+ if(k===shown)return;shown=k;fld.setAttribute('transform',`rotate(${-f} 160 150)`);
+ /* field runs from the N faces to the S faces, so N sits at the arrow tail */
+ slots.forEach(q=>{const on=q.p===i||q.p===o,north=on&&((q.p===i)===!!q.j);q.c.setAttribute('fill',!on?'var(--card)':north?'var(--n)':'var(--s)');q.t.textContent=on?(north?'N':'S'):''});
+ const off='ABC'.replace(i,'').replace(o,'');$('sixname').textContent=`Step ${k+1}: ${i} → ${o}`;wl.textContent=`orange: in ${i} · green: out ${o} · gray: ${off} off`;
+ $('sixtbl').innerHTML='<tr><th>Step</th>'+STEPS.map((_,n)=>`<th${n===k?' style="color:var(--accent)"':''}>${n+1}</th>`).join('')+'</tr>'+[['Current in',0],['Current out',1],['Off',2]].map(([name,c])=>`<tr><td>${name}</td>`+STEPS.map((q,n)=>`<td${n===k?' style="font-weight:700;color:var(--accent)"':''}>${c<2?q[c]:'ABC'.replace(q[0],'').replace(q[1],'')}</td>`).join('')+'</tr>').join('')}
+const sixBtn=()=>{$('sixplay').textContent=sixOn?'Pause':'Play';$('sixplay').setAttribute('aria-pressed',sixOn)};
+$('sixplay').onclick=()=>{sixOn=!sixOn;sixBtn()};
+const jump=d=>{sixOn=false;sixBtn();ang=(Math.floor((ang+120)/60)+d)*60-120+30;drawSix(0)};
+$('sixnext').onclick=()=>jump(1);$('sixprev').onclick=()=>jump(-1);sixBtn();drawSix(0);
+
+/* animation clock */
+let th=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=null;
+const pb=$('play');function setPlay(){pb.textContent=playing?'Pause':'Play';pb.setAttribute('aria-pressed',playing)}pb.onclick=()=>{playing=!playing;setPlay()};setPlay();
+function drawMotors(){
+ arm.setAttribute('transform',`rotate(${-th*180/Math.PI} 160 150)`);
+ cond.forEach(c=>{const a=c.a-th,[x,y]=pol(160,150,68,a);c.t.setAttribute('x',x);c.t.setAttribute('y',y+8);c.t.textContent=Math.cos(a)>0?'⊙':'⊗';c.c.setAttribute('opacity',Math.abs(Math.cos(a))<.15?.5:1)});
+ const r=th*.6;rot.setAttribute('transform',`rotate(${r*180/Math.PI} 160 150)`);
+ teeth.forEach(t=>{const v=Math.sin(7*(t.a-r));t.glow.setAttribute('fill',v>0?'var(--n)':'var(--s)');t.glow.setAttribute('opacity',(Math.abs(v)*.8).toFixed(2))});
+ halls.forEach(h=>h.d.setAttribute('fill',Math.cos(7*(h.a-r))>0?'var(--s4)':'var(--card)'))}
+
+/* motor data: [free rpm, stall Nm, stall A, free A] */
+const M=[
+['cim','CIM',[5330,2.41,131,2.7]],['775','775pro',[18730,.71,134,.7]],['red','RedLine',[19500,.64,122,2.6]],
+['neo2','NEO 2.0*',[5906,4.2,216,1.8]],['550','NEO 550',[11000,.97,100,1.4],[11710,1.08,111,1.1]],
+['vor','NEO Vortex',[6784,3.6,211,3.6],[6825,5.96,391,5.4]],['pul','Pulsar 775',[7500,3.1,189,2.7]],
+['x60','Kraken X60',[6000,7.09,366,2],[6065,7.16,374,2.8]],['x60f','Kraken X60 FOC',[5800,9.37,483,2],[5784,9.36,476,3.5]],
+['x44','Kraken X44',[7758,4.11,279,3],[7757,4.11,279,3.2]],['x44f','Kraken X44 FOC',[7368,5.01,329,3],[7367,5.01,329,3.2]]
+].map(([id,name,a,b])=>({id,name,d:[a,b||a]}));
+const get=id=>M.find(m=>m.id===id);
+let LOAD=null,src=0,V=12,LIM=40,one='x60',many=['cim','neo2','vor','x60'],metric='p';
+function model(m,v,lim,s=src){const[w0,ts,is,i0]=m.d[s],Rm=12/is,kt=ts/(is-i0),imax=Math.min(lim,v/Rm),tmax=Math.max(0,kt*(imax-i0)),wf=w0*(v-i0*Rm)/(12-i0*Rm),wc=w0*Math.max(0,v-imax*Rm)/(12-i0*Rm);
+ return{wf:Math.max(0,wf),wc,tmax,imax,kt,at(w){if(w>wf+.5)return null;let t,i,va;if(w<=wc){t=tmax;i=imax;va=imax*Rm+w/w0*(12-i0*Rm)}else{va=v;i=(v-w/w0*(12-i0*Rm))/Rm;t=Math.max(0,kt*(i-i0))}const po=t*w*TAU/60;return{t,i,p:po,e:i>0?100*po/(va*i):0}}}}
+function peaks(mm){let p=0,e=0;for(let k=0;k<=600;k++){const q=mm.at(mm.wf*k/600);if(q){p=Math.max(p,q.p);e=Math.max(e,q.e)}}return{p,e}}
+const MET_=[['t','Torque','Nm'],['i','Current','A'],['p','Output power','W'],['e','Efficiency','%']];
+function nice(x){const p=10**Math.floor(Math.log10(x||1)),f=x/p;return(f<=1?1:f<=1.2?1.2:f<=1.6?1.6:f<=2?2:f<=2.4?2.4:f<=3?3:f<=4?4:f<=5?5:f<=6?6:f<=8?8:10)*p}
+function chart(host,key,title,unit,series,mark){const W=460,H=250,l=48,r=24,t=12,b=34;const box=document.createElement('div');box.innerHTML=`<h3>${title} <span class="sub">(${unit})</span></h3>`;host.appendChild(box);
+ const s=el(box,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':title+' versus speed'});
+ const xmax=nice(Math.max(...series.map(q=>q.xmax)));let ym=0;series.forEach(q=>{for(let k=0;k<=200;k++){const o=q.m.at(xmax*k/200);if(o)ym=Math.max(ym,o[key])}});const ymax=key==='e'?100:nice(ym*1.02);
+ const X=w=>l+(W-l-r)*w/xmax,Y=v=>H-b-(H-t-b)*v/ymax;
+ for(let k=0;k<=4;k++){const v=ymax*k/4;el(s,'line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:'var(--line)'});el(s,'text',{x:l-6,y:Y(v)+4,'text-anchor':'end','font-size':11,style:'fill:var(--sub)'},+v.toFixed(2));el(s,'text',{x:X(xmax*k/4),y:H-18,'text-anchor':'middle','font-size':11,style:'fill:var(--sub)'},Math.round(xmax*k/4))}
+ el(s,'text',{x:(W+l)/2,y:H-3,'text-anchor':'middle','font-size':11,style:'fill:var(--sub)'},'speed (RPM)');
+ series.forEach(q=>{let d='';for(let k=0;k<=300;k++){const w=q.m.wf*k/300,o=q.m.at(w);if(o)d+=(d?'L':'M')+X(w).toFixed(1)+' '+Y(Math.min(o[key],ymax)).toFixed(1)}el(s,'path',{d,fill:'none',stroke:q.color,'stroke-width':q.dash?1.5:2.5,'stroke-dasharray':q.dash?'5 4':'none','stroke-opacity':q.dash?.75:1})});
+ if(mark){if(key==='t'&&mark.tm<=ymax){el(s,'line',{x1:l,x2:W-r,y1:Y(mark.tm),y2:Y(mark.tm),stroke:'var(--s2)','stroke-width':1.5});el(s,'text',{x:W-r,y:Y(mark.tm)-5,'text-anchor':'end','font-size':11},'load '+mark.tm.toFixed(2)+' Nm')}
+  if(mark.o){const px=X(mark.w),py=Y(mark.o[key]),right=px>W*.7;el(s,'line',{x1:px,x2:px,y1:py,y2:H-b,stroke:'var(--s2)','stroke-dasharray':'3 3'});el(s,'circle',{cx:px,cy:py,r:5,fill:'var(--s2)',stroke:'var(--card)','stroke-width':2});el(s,'text',{x:px+(right?-8:8),y:py+(key==='t'?16:-8),'text-anchor':right?'end':'start','font-size':12,'font-weight':700},mark.o[key].toFixed(key==='t'?2:0)+' '+unit+' @ '+Math.round(mark.w))}}
+ const cur=el(s,'line',{y1:t,y2:H-b,stroke:'var(--sub)',visibility:'hidden'}),tip=document.createElement('div');tip.className='sub';tip.style.minHeight='3em';tip.textContent='Touch or hover the chart for values.';box.appendChild(tip);
+ const mv=ev=>{const bb=s.getBoundingClientRect(),w=Math.max(0,Math.min(xmax,((ev.clientX-bb.left)/bb.width*W-l)/(W-l-r)*xmax));cur.setAttribute('x1',X(w));cur.setAttribute('x2',X(w));cur.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>${Math.round(w)} RPM</b> · `+series.map(q=>{const o=q.m.at(w);return `<span style="white-space:nowrap">${q.label}: ${o?o[key].toFixed(key==='t'?2:0)+' '+unit:'—'}</span>`}).join(' · ')};s.addEventListener('pointermove',mv);s.addEventListener('pointerdown',mv)}
+function curves(){
+ $('vo').textContent=+V.toFixed(1)+' V';$('lo').textContent=LIM>=500?'none':LIM+' A';const lim=LIM>=500?1e9:LIM;
+ $('srcnote').textContent=src?'Free speed, torque and current figures as listed by the ReCalc calculator. Several come from dyno testing by CTRE, which competes with REV. NEO 2.0 uses the original NEO test figures.':'Figures each vendor publishes. Test methods differ between vendors; *NEO 2.0 uses dyno figures in both sets. Switch data sets to see how much NEO Vortex changes.';
+ const pick=(host,list,sel,fn)=>{$(host).innerHTML='';list.forEach(([id,n,c])=>{const b=document.createElement('button');b.setAttribute('aria-pressed',sel(id));b.innerHTML=(c?`<span class="key" style="background:${c}"></span>`:'')+n;b.onclick=()=>{fn(id);curves()};$(host).appendChild(b)})};
+ pick('one',M.map(m=>[m.id,m.name]),id=>id===one,id=>one=id);
+ const m=get(one),u=model(m,V,lim),full=model(m,12,1e9),pk=peaks(u),fp=peaks(full);
+ const st=(n,a,f)=>`<span class="stat"><small>${n}</small><span class="big">${a}</span> <span class="sub">full curve ${f}</span></span>`;
+ $('stats').innerHTML=st('Max torque',u.tmax.toFixed(2)+' Nm',full.tmax.toFixed(2))+st('Max current',Math.round(u.imax)+' A',Math.round(full.imax))+st('Peak power',Math.round(pk.p)+' W',Math.round(fp.p))+st('Free speed',Math.round(u.wf)+' RPM',Math.round(full.wf));
+ let mk=null;if(LOAD!=null){const[w0,ts,is,i0]=m.d[src],R=12/is,I=i0+LOAD/u.kt,w=w0*(V-I*R)/(12-i0*R),ok=LOAD<=u.tmax+1e-9&&w>=0;mk={tm:LOAD,w,o:ok?u.at(w):null};
+  $('mark').innerHTML=`<p style="border-left:4px solid var(--s2);padding-left:8px"><b>Check point: ${m.name}, ${LOAD.toFixed(2)} Nm load, ${+V.toFixed(1)} V.</b> ${mk.o?`Settles at <b>${Math.round(w)} RPM</b>, drawing <b>${Math.round(mk.o.i)} A</b>. Find the dot where the load line meets the solid torque curve.`:`The load is more than the motor can give at these settings, so it stalls or can't hold it.`} <button id="unmark">Clear</button></p>`;$('unmark').onclick=()=>{LOAD=null;curves()}}else $('mark').innerHTML='';
+ $('four').innerHTML='';MET_.forEach(([k,n,un])=>chart($('four'),k,n,un,[{m:full,xmax:full.wf,color:'var(--sub)',dash:true,label:'full curve'},{m:u,xmax:full.wf,color:'var(--s1)',label:'usable'}],mk));
+ const col=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
+ pick('many',M.map(x=>[x.id,x.name,many.indexOf(x.id)>=0?col[many.indexOf(x.id)]:'']),id=>many.includes(id),id=>{const i=many.indexOf(id);if(i>=0)many[i]=null;else{const f=many.indexOf(null);if(f>=0)many[f]=id;else if(many.length<4)many.push(id);else many[3]=id}});
+ pick('metric',MET_.map(([k,n])=>[k,n]),k=>k===metric,k=>metric=k);
+ $('cmp').innerHTML='';const ser=many.map((id,i)=>id&&{m:model(get(id),V,lim),color:col[i],label:`<span class="key" style="background:${col[i]}"></span>${get(id).name}`}).filter(Boolean).map(q=>({...q,xmax:q.m.wf}));
+ if(ser.length){const d=MET_.find(x=>x[0]===metric);chart($('cmp'),metric,d[1],d[2],ser)}else $('cmp').textContent='Pick a motor above.';
+ $('ftbl').innerHTML='<tr><th>Motor</th><th>Free speed RPM</th><th>Free current A</th><th>Stall torque Nm</th><th>Stall current A</th><th>Peak power W</th><th>Peak eff.</th></tr>'+M.map(x=>{const k=peaks(model(x,12,1e9)),d=x.d[src];return `<tr><td>${x.name}</td><td>${d[0]}</td><td>${d[3]}</td><td>${d[1]}</td><td>${d[2]}</td><td>${Math.round(k.p)}</td><td>${Math.round(k.e)}%</td></tr>`}).join('');
+ $('full').setAttribute('aria-pressed',V===12&&LIM>=500);$('match').setAttribute('aria-pressed',V===12&&LIM===40);$('m80').setAttribute('aria-pressed',V===12&&LIM===80);
+ $('tbl').innerHTML='<tr><th>Motor</th><th>Free speed RPM</th><th>Stall torque Nm (12 V)</th><th>Stall current A (12 V)</th><th>Nm per amp</th><th>Max torque now Nm</th><th>Peak power now W</th><th>Peak eff. now</th></tr>'+M.map(x=>{const mm=model(x,V,lim),k=peaks(mm),d=x.d[src];return `<tr><td>${x.name}</td><td>${Math.round(mm.wf)}</td><td>${d[1]}</td><td>${d[2]}</td><td>${mm.kt.toFixed(4)}</td><td>${mm.tmax.toFixed(2)}</td><td>${Math.round(k.p)}</td><td>${Math.round(k.e)}%</td></tr>`}).join('')}
+$('difftbl').innerHTML='<tr><th>Motor</th><th>Data</th><th>Stall torque Nm</th><th>Stall current A</th><th>Nm per amp</th><th>Torque at 40 A Nm</th></tr>'+['vor','x60','550'].map(id=>[0,1].map(k=>{const x=get(id),d=x.d[k],mm=model(x,12,40,k);return `<tr><td>${k?'':x.name}</td><td>${k?'Dyno':'Vendor'}</td><td>${d[1]}</td><td>${d[2]}</td><td>${mm.kt.toFixed(4)}</td><td>${mm.tmax.toFixed(2)}</td></tr>`}).join('')).join('');
+const preset=l=>{V=12;LIM=l;$('v').value=12;$('lim').value=l;curves()};$('full').onclick=()=>preset(500);$('match').onclick=()=>preset(40);$('m80').onclick=()=>preset(80);
+$('v').oninput=e=>{V=+e.target.value;curves()};$('lim').oninput=e=>{LIM=+e.target.value;curves()};
+document.querySelectorAll('.src').forEach(b=>b.onclick=()=>{src=+b.dataset.s;document.querySelectorAll('.src').forEach(x=>x.setAttribute('aria-pressed',x===b));curves()});
+curves();
+
+/* gears: external tooth outline */
+function gearPath(n,r,m){let d='';const p=TAU/n;for(let k=0;k<n;k++){const a=k*p;[[a-p*.3,r-m*1.15],[a-p*.14,r+m*.9],[a+p*.14,r+m*.9],[a+p*.3,r-m*1.15]].forEach(([q,rr],j)=>{const[x,y]=pol(0,0,rr,q);d+=(k||j?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)})}return d+'Z'}
+function gear(svg,n,r,m,fill){const g=el(svg,'g');el(g,'path',{d:gearPath(n,r,m),fill});el(g,'circle',{r:Math.max(3,r*.18),fill:'var(--card)'});el(g,'line',{x1:r*.25,x2:r*.8,y1:0,y2:0,stroke:'#fff','stroke-width':Math.max(2,m*.8)});return g}
+let sp;
+function buildSpur(){const n1=+$('t1').value,n2=+$('t2').value,S=$('spur');$('t1o').textContent=n1;$('t2o').textContent=n2;S.innerHTML='';const m=Math.min(6.4,560/(n1+n2+4),290/(n2+2),290/(n1+2)),r1=n1*m/2,r2=n2*m/2,x1=320-(r1+r2)/2*1-(r2-r1)/2,x2=x1+r1+r2;
+ sp={n1,n2,x1,x2,a:gear(S,n1,r1,m,'var(--s2)'),b:gear(S,n2,r2,m,'var(--s1)')};el(S,'text',{x:x1,y:314,'text-anchor':'middle','font-size':13},'driving (motor)');el(S,'text',{x:x2,y:314,'text-anchor':'middle','font-size':13},'driven (output)');
+ const G=n2/n1;$('spurstats').innerHTML=`<span class="stat"><small>Ratio <math displaystyle="true"><mi>G</mi><mo>=</mo><mfrac><mn>${n2}</mn><mn>${n1}</mn></mfrac></math></small><span class="big">${G.toFixed(2)}:1</span></span><span class="stat"><small>Output speed</small><span class="big">${(100/G).toFixed(0)}%</span></span><span class="stat"><small>Output torque (before losses)</small><span class="big">${G.toFixed(2)}×</span></span>`}
+$('t1').oninput=$('t2').oninput=buildSpur;buildSpur();
+function drawSpur(){const a=th*.8,p2=TAU/sp.n2,b=Math.PI+p2/2-a*sp.n1/sp.n2;sp.a.setAttribute('transform',`translate(${sp.x1} 155) rotate(${a*180/Math.PI})`);sp.b.setAttribute('transform',`translate(${sp.x2} 155) rotate(${b*180/Math.PI})`)}
+const motorOpts=M.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+$('gm').innerHTML=motorOpts;$('gm').value='neo2';
+function gstats(){const G=+$('gr').value,u=model(get($('gm').value),12,40,0);$('gro').textContent=G+':1';$('gstats').innerHTML=`<span class="stat"><small>Output free speed</small><span class="big">${Math.round(u.wf/G)} RPM</span></span><span class="stat"><small>Output torque at 40 A</small><span class="big">${(u.tmax*G*(G>1?.9:1)).toFixed(1)} Nm</span></span>`}
+$('gm').onchange=$('gr').oninput=gstats;gstats();
+
+/* planetary */
+const planets=[[3,24,48,12],[4,18,54,18],[5,12,48,18]].map(([G,S,Rg,P])=>{const card=document.createElement('div');card.className='card';card.innerHTML=`<h3>${G}:1</h3>`;$('plan').appendChild(card);const s=el(card,'svg',{viewBox:'-150 -150 300 300',role:'img','aria-label':G+' to 1 planetary stage animation'});
+ const m=240/Rg,rs=S*m/2,rr=Rg*m/2,rp=P*m/2;
+ /* ring: disc with toothed hole */
+ let hole='';const p=TAU/Rg;for(let k=0;k<Rg;k++){const a=k*p;[[a-p*.3,rr+m*1.15],[a-p*.14,rr-m*.9],[a+p*.14,rr-m*.9],[a+p*.3,rr+m*1.15]].forEach(([q,r],j)=>{const[x,y]=pol(0,0,r,q);hole+=(k||j?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)})}
+ const ring=el(s,'path',{d:`M138 0A138 138 0 1 0 -138 0A138 138 0 1 0 138 0Z${hole}Z`,'fill-rule':'evenodd',fill:'var(--steel)'});
+ const sun=gear(s,S,rs,m,'var(--s2)'),pl=[0,1,2].map(()=>gear(s,P,rp,m,'var(--s3)'));
+ const car=el(s,'g');for(let i=0;i<3;i++){const[x,y]=pol(0,0,rs+rp,i*TAU/3);el(car,'line',{x2:x,y2:y,stroke:'var(--s1)','stroke-width':9,'stroke-linecap':'round',opacity:.85});el(car,'circle',{cx:x,cy:y,r:7,fill:'var(--s1)'})}el(car,'circle',{r:8,fill:'var(--s1)'});
+ const cap=document.createElement('p');cap.className='sub';cap.innerHTML=`<math displaystyle="true"><mi>G</mi><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mn>${Rg}</mn><mn>${S}</mn></mfrac><mo>=</mo><mn>${G}</mn></math> (ring ${Rg} teeth, sun ${S} teeth). Sun turns ${G} times for 1 turn of the <span style="white-space:nowrap">blue carrier</span>.`;card.appendChild(cap);
+ /* phase ring so it meshes with planet 0 */
+ const thp=(phi,ts)=>phi+Math.PI-Math.PI/P+S/P*(phi-ts);
+ const u=((((0-thp(0,0))/(TAU/P))%1)+1)%1,tr=-((u+.5)%1)*TAU/Rg;ring.setAttribute('transform',`rotate(${tr*180/Math.PI})`);
+ return{draw(ts){const tc=ts/G,deg=180/Math.PI;sun.setAttribute('transform',`rotate(${ts*deg})`);car.setAttribute('transform',`rotate(${tc*deg})`);pl.forEach((g,i)=>{const phi=i*TAU/3+tc,[x,y]=pol(0,0,rs+rp,phi);g.setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(thp(phi,ts)*deg).toFixed(2)})`)})}}});
+
+/* stack builder */
+const PM=['neo2','vor','550','775','red','x60','cim','x44','pul'];
+$('pm').innerHTML=PM.map(id=>`<option value="${id}">${get(id).name}</option>`).join('');
+const sts=[...document.querySelectorAll('.st')];sts.forEach((s,i)=>{s.innerHTML=[1,3,4,5,9].map(g=>`<option value="${g}">${g===1?'none':g+':1'}</option>`).join('');s.value=[5,4,3][i]});
+const RATE={3:290,4:270,5:240,9:180};
+function stack(){const id=$('pm').value,lim=+$('pl').value,u=model(get(id),12,lim,0),g=sts.map(s=>+s.value).filter(x=>x>1).sort((a,b)=>b-a),G=g.reduce((a,b)=>a*b,1);$('plo').textContent=lim+' A';
+ const grp={neo2:'big',vor:'big',x60:'big','550':'550','775':'775',red:'775'}[id],nines=g.filter(x=>x===9).length;let v,c;
+ if(!g.length){v='Direct drive (no cartridge).';c='--sub'}else if(!grp){v=`REV's chart does not list this motor. Check with REV or the motor vendor before stacking.`;c='--warn'}
+ else if((grp==='big'&&G>144)||(grp==='550'&&G>=324)||(grp==='775'&&G>=405)){v='✕ Not allowed on REV\'s chart.';c='--bad'}
+ else if((g.length===2&&nines===2)||(grp!=='big'&&G>=243)){v='! Works, but REV does not recommend it.';c='--warn'}else{v='✓ Allowed on REV\'s chart.';c='--ok'}
+ if(id==='neo2')v+=' (Using REV\'s "NEO" column. REV\'s own stall figures would give about 30% more torque at the same current limit.)';
+ let t=u.tmax,cum=1,worst='';const rows=g.map((x,i)=>{t*=x;cum*=x;const real=t*Math.pow(.9,i+1);return `<tr><td>Stage ${i+1}: ${x}:1</td><td>${cum}:1</td><td>${t.toFixed(0)}</td><td>${real.toFixed(0)}</td><td>${RATE[x]}</td><td>${real>RATE[x]?'over':t>RATE[x]?'close':'under'}</td></tr>`});
+ if(g.length){const real=t*Math.pow(.9,g.length);rows.push(`<tr><td>Hex output</td><td>${G}:1</td><td>${t.toFixed(0)}</td><td>${real.toFixed(0)}</td><td>250</td><td>${real>250?'over':t>250?'close':'under'}</td></tr>`)}
+ $('pres').innerHTML=`<span class="stat"><small>Total ratio${g.length?' ('+g.join(' × ')+', motor side first)':''}</small><span class="big">${G}:1</span></span><span class="stat"><small>Output free speed</small><span class="big">${(u.wf/G).toFixed(u.wf/G<100?1:0)} RPM</span></span><p style="color:var(${c});font-weight:700">${v}</p>`;
+ $('ptbl').innerHTML=g.length?'<tr><th>Stalled at your limit</th><th>Ratio here</th><th>Torque, no losses Nm</th><th>With 90% per stage Nm</th><th>Static rating Nm</th><th></th></tr>'+rows.join(''):''}
+$('pm').onchange=$('pl').oninput=stack;sts.forEach(s=>s.onchange=stack);stack();
+
+/* kV check */
+$('km').innerHTML=M.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');$('km').value='vor';
+function kvList(x){$('kvsel').textContent=`${x.name}: kV ≈ ${Math.round(x.d[0][0]/12)} RPM per volt`;$('kvall').innerHTML='';M.forEach(m=>{const b=document.createElement('button');b.setAttribute('aria-pressed',m.id===x.id);b.innerHTML=`${m.name} <b${m.id===x.id?'':' style="color:var(--s2)"'}>${Math.round(m.d[0][0]/12)}</b>`;b.onclick=()=>{$('km').value=m.id;kvCheck()};$('kvall').appendChild(b)})}
+function kvCheck(){const x=get($('km').value),[w0,ts,is,i0]=x.d[0],G=+$('kg').value,rpm=+$('kr').value,load=+$('kt').value,L=+$('kl').value;$('klo').textContent=L+' A';kvList(x);
+ if(!(G>=1&&rpm>0&&load>=0)){$('kres').textContent='Enter a ratio of 1 or more, a target RPM and a load torque.';return}
+ const R=12/is,kt=ts/(is-i0),w=rpm*G,tm=load/(G*(G>1?.9:1)),I=i0+tm/kt,kv=w0/12,v1=w/kv,need=w/w0*(12-i0*R)+I*R,got=Math.max(0,w0*(v1-I*R)/(12-i0*R))/G,st=(n,v)=>`<span class="stat"><small>${n}</small><span class="big">${v}</span></span>`;
+ let c,v;if(I>L){c='--bad';v=`✕ Needs about ${Math.round(I)} A but the limit is ${L} A. It can't hold this load at any speed. Try a higher gear ratio.`}
+ else if(need>12){c='--bad';v=`✕ Needs about ${need.toFixed(1)} V and a battery gives 12 V at best. Try a lower ratio or a faster motor, then check the current again.`}
+ else if(need>10){c='--warn';v='! Possible but tight. Battery sag could leave you short.'}else{c='--ok';v='✓ Looks workable as a first check, with voltage and current to spare.'}
+ $('kres').innerHTML=st('1. kV-only voltage',v1.toFixed(1)+' V')+st('2. Current the load needs',Math.round(I)+' A')+st('3. Voltage really needed',need.toFixed(1)+' V')+st('RPM if you apply only step 1',v1>12?'over 12 V':Math.round(got))+`<p style="color:var(${c});font-weight:700">${v}</p><p>Most torque available to get started, at the ${L} A limit: <b>${(kt*(Math.min(L,12/R)-i0)*G*(G>1?.9:1)).toFixed(2)} Nm</b> at the output, against your ${load.toFixed(2)} Nm load.</p>${[v1,need].map((v,n)=>v>=1&&v<=12?`<button class="see" data-v="${v}">See ${v.toFixed(1)} V on motor curves →</button> `:'').join('')}<p class="sub">${x.name}: kV ≈ ${Math.round(kv)}, motor speed needed ${Math.round(w)} RPM, motor torque needed ${tm.toFixed(2)} Nm.</p>`;
+ document.querySelectorAll('.see').forEach(b=>b.onclick=()=>{one=x.id;V=+b.dataset.v;LIM=L;LOAD=tm;src=0;$('v').value=V;$('lim').value=L;document.querySelectorAll('.src').forEach(e=>e.setAttribute('aria-pressed',e.dataset.s==='0'));curves();$('bs2').click();$('mark').scrollIntoView({block:'center'})})}
+['km','kg','kr','kt','kl'].forEach(i=>$(i).oninput=kvCheck);kvCheck();
+
+/* practical use */
+const LB=.45359, IN=.0254, G0=9.81;
+function toCurves(id,L,tm){one=id;V=12;LIM=L;LOAD=tm;src=0;$('v').value=12;$('lim').value=L;document.querySelectorAll('.src').forEach(e=>e.setAttribute('aria-pressed',e.dataset.s==='0'));curves();$('bs2').click();$('mark').scrollIntoView({block:'center'})}
+const MECH={
+elev:{name:'Elevator',what:'Lift a carriage straight up (single stage). Force is weight plus friction.',m:'vor',n:1,g:9,l:40,
+ f:[['w','Carriage + game piece (lb)',15],['r','Drum radius (in)',1],['d','Travel (in)',48],['x','Extra for friction (%)',20]],
+ url:'https://reca.lc/linear',rc:'Motor, Ratio, Spool Diameter, Load, Angle (90° = straight up), Travel Distance, Stator Limit, Efficiency',
+ fig:'<rect x="60" y="10" width="8" height="130" fill="var(--sub)"/><rect x="150" y="10" width="8" height="130" fill="var(--sub)"/><circle cx="109" cy="22" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><line x1="122" y1="22" x2="122" y2="80" stroke="var(--ink)" stroke-width="2"/><rect x="68" y="80" width="82" height="26" fill="var(--s1)"/><path d="M180 60v48m-7-10 7 10 7-10" fill="none" stroke="var(--s2)" stroke-width="3"/><text x="195" y="90" font-size="13">weight + friction</text>'},
+arm:{name:'Arm',what:'Swing a load on an arm. The hardest point is with the arm level, because the weight is farthest from the pivot sideways.',m:'vor',n:1,g:100,l:40,
+ f:[['w','Weight at center of mass (lb)',8],['r','Pivot to center of mass (in)',20],['a','Arm angle above level (°)',0],['d','Swing (°)',90],['x','Extra for friction (%)',20]],
+ url:'https://reca.lc/arm',rc:'Motor, Ratio, Arm Length (to the center of the load), Load, Min Angle, Max Angle, Stator Limit, Efficiency'},
+intake:{name:'Intake',what:'Rollers pull a game piece in. Measure the force: pull the game piece through the rollers with a spring scale.',m:'550',n:1,g:4,l:30,
+ f:[['w','Force at roller surface (lb)',8],['r','Roller radius (in)',1],['d','Drivetrain speed (ft/s)',15]],
+ url:'https://reca.lc/intake',rc:'Motor, Ratio, Roller Diameter, Travel Distance, Stator Current Limit, Drivetrain Speed (it has no force input, so check force by hand)',
+ fig:'<circle cx="90" cy="45" r="30" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><circle cx="90" cy="45" r="4" fill="var(--ink)"/><circle cx="105" cy="106" r="30" fill="var(--s1)"/><path d="M45 106H8m10-7-10 7 10 7" fill="none" stroke="var(--s2)" stroke-width="3" transform="rotate(180 26 106)"/><path d="M128 25a42 42 0 0 1 4 36m-10-6 10 8 5-12" fill="none" stroke="var(--s2)" stroke-width="3"/><text x="150" y="50" font-size="13">roller</text><text x="150" y="112" font-size="13">game piece</text>'},
+fly:{name:'Flywheel',what:'Spin a shooter wheel up to speed. At steady speed it needs little torque. Getting there, and recovering after a shot, needs more.',m:'vor',n:1,g:1,l:40,
+ f:[['r','Wheel radius (in)',2],['w','Total wheel weight (lb)',1],['d','Target wheel RPM',4000],['x','Drag torque at wheel (Nm)',0.1]],
+ url:'https://reca.lc/flywheel',rc:'Motor, Ratio, Shooter Diameter, Shooter Target Speed, Shooter Weight, Stator Limit, Efficiency',
+ fig:'<circle cx="90" cy="85" r="48" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><circle cx="90" cy="85" r="5" fill="var(--ink)"/><path d="M90 15a70 70 0 0 1 70 70" fill="none" stroke="var(--sub)" stroke-width="6"/><circle cx="96" cy="24" r="14" fill="var(--s1)"/><path d="M60 24H16m12-8-12 8 12 8" fill="none" stroke="var(--s2)" stroke-width="3"/><text x="165" y="60" font-size="13">hood</text><text x="150" y="130" font-size="13">flywheel</text>'}};
+let mech='elev';
+function armFig(a){const t=-a*Math.PI/180,x=60+130*Math.cos(t),y=80+130*Math.sin(t)*.55;return `<circle cx="60" cy="80" r="9" fill="var(--ink)"/><line x1="60" y1="80" x2="${x}" y2="${y}" stroke="var(--sub)" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="14" fill="var(--s1)"/><path d="M${x} ${y+16}v30m-6-9 6 9 6-9" fill="none" stroke="var(--s2)" stroke-width="3"/><line x1="60" y1="140" x2="${x}" y2="140" stroke="var(--s2)" stroke-width="2" stroke-dasharray="4 3"/><text x="${(60+x)/2}" y="134" font-size="12" text-anchor="middle">sideways distance</text>`}
+function pickMech(k){mech=k;const c=MECH[k];
+ $('mpick').innerHTML='';Object.entries(MECH).forEach(([id,o])=>{const b=document.createElement('button');b.textContent=o.name;b.setAttribute('aria-pressed',id===k);b.onclick=()=>pickMech(id);$('mpick').appendChild(b)});
+ $('mwhat').textContent=c.what;$('pu_m').value=c.m;$('pu_n').value=c.n;$('pu_g').value=c.g;$('pu_l').value=c.l;
+ $('min').innerHTML=c.f.map(([id,label,v])=>`<label>${label} <input type="number" id="pu_${id}" value="${v}" step="any" style="width:80px"></label>`).join('');
+ c.f.forEach(([id])=>$('pu_'+id).oninput=calcMech);
+ $('rc').innerHTML=`<p><b>Enter for ${c.name.toLowerCase()}:</b> ${c.rc}.</p><p><a href="${c.url}" target="_blank" rel="noopener">Open ReCalc ${c.name.toLowerCase()} calculator →</a></p>`;
+ calcMech()}
+function calcMech(){const c=MECH[mech],x=get($('pu_m').value),[w0,ts,is,i0]=x.d[0],n=+$('pu_n').value,G=+$('pu_g').value,L=+$('pu_l').value,val={};$('pu_lo').textContent=L+' A';
+ c.f.forEach(([id])=>val[id]=$('pu_'+id).value===''?NaN:+$('pu_'+id).value);
+ $('mfig').innerHTML=`<svg viewBox="0 0 300 150" role="img" aria-label="${c.name} diagram">${mech==='arm'?armFig(val.a||0):c.fig}</svg>`;
+ const bad=!(G>=1)||Object.entries(val).some(([k,v])=>!isFinite(v)||(k!=='a'&&v<0))||!(val.r>0);
+ if(bad){$('mout').textContent='Fill in every box with a sensible positive number (ratio 1 or more).';return}
+ const eff=G>1?.9:1,R=12/is,kt=ts/(is-i0),u=model(x,12,L,0),r=val.r*IN,drive=n*G*eff,max=u.tmax*drive;
+ let F=0,T;
+ if(mech==='elev'){F=val.w*LB*G0*(1+val.x/100);T=F*r}
+ else if(mech==='arm'){F=val.w*LB*G0;T=F*r*Math.abs(Math.cos(val.a*Math.PI/180))*(1+val.x/100)}
+ else if(mech==='intake'){F=val.w*LB*G0;T=F*r}
+ else T=val.x;
+ const tm=T/drive,I=i0+tm/kt,ok=tm<=u.tmax,wm=ok?Math.max(0,w0*(12-I*R)/(12-i0*R)):0,rpm=wm/G;
+ const st=(k,v)=>`<span class="stat"><small>${k}</small><span class="big">${v}</span></span>`;
+ const mi=x=>`<mi>${x}</mi>`,mn=x=>`<mn>${x}</mn>`,mo=x=>`<mo>${x}</mo>`,tx=x=>`<mtext>${x}</mtext>`,sub=(x,y)=>`<msub><mi>${x}</mi><mtext>${y}</mtext></msub>`,frac=(x,y)=>`<mfrac><mrow>${x}</mrow><mrow>${y}</mrow></mfrac>`;
+ const line=(...p)=>`<div class="eq">${p.map(q=>`<math displaystyle="true">${q}</math>`).join('')}</div>`,fr=(1+val.x/100).toFixed(2),Fn=F.toFixed(1)+' N',rm=r.toFixed(4)+' m',Tn=T.toFixed(2)+' Nm';
+ let h='',res='',col=ok?'--ok':'--bad',msg=ok?'✓ The motor can supply this torque.':`✕ Needs about ${Math.round(I)} A per motor but the limit is ${L} A. Use a higher ratio or more motors.`;
+ if(mech==='elev')h+=line(mi('F')+mo('=')+mi('W')+mo('×')+'<mrow>'+mo('(')+mn(1)+mo('+')+mi('f')+mo(')')+'</mrow>',mo('=')+tx(val.w+' lb')+mo('×')+mn(fr),mo('=')+tx(Fn))+line(sub('τ','out')+mo('=')+mi('F')+mo('×')+mi('r'),mo('=')+tx(Fn)+mo('×')+tx(rm),mo('=')+tx(Tn));
+ else if(mech==='arm')h+=line(sub('τ','out')+mo('=')+mi('W')+mi('L')+mi('cos')+mi('θ')+'<mrow>'+mo('(')+mn(1)+mo('+')+mi('f')+mo(')')+'</mrow>',mo('=')+tx(F.toFixed(1)+' N')+mo('×')+tx(rm)+mo('×')+mi('cos')+tx(val.a+'°')+mo('×')+mn(fr),mo('=')+tx(Tn));
+ else if(mech==='intake')h+=line(sub('τ','out')+mo('=')+mi('F')+mo('×')+mi('r'),mo('=')+tx(Fn)+mo('×')+tx(rm),mo('=')+tx(Tn));
+ else h+=line(sub('τ','out')+mo('=')+sub('τ','drag'),mo('=')+tx(Tn));
+ h+=line(sub('τ','motor')+mo('=')+frac(sub('τ','out'),mi('n')+mi('G')+mi('η')),mo('=')+frac(tx(Tn),mn(n)+mo('×')+mn(G)+mo('×')+mn(eff)),mo('=')+tx(tm.toFixed(2)+' Nm'));
+ h+=`<p class="sub" style="text-align:center;margin-top:0"><i>τ</i> torque · ${mech==='arm'?'<i>W</i> weight · <i>L</i> distance to center of mass · <i>θ</i> arm angle · <i>f</i> friction fraction · ':mech==='elev'?'<i>W</i> weight · <i>f</i> friction fraction · <i>r</i> drum radius · ':mech==='intake'?'<i>F</i> measured force · <i>r</i> roller radius · ':''}<i>n</i> motors · <i>G</i> ratio · <i>η</i> efficiency</p>`;
+ res+=st('Current per motor',Math.round(I)+' A');
+ if(mech==='elev'){const m=val.w*LB,v=rpm/60*2*Math.PI*r,a=(max/r-F)/m;res+=st('Lifting speed',ok?(v/IN).toFixed(0)+' in/s':'—')+st('Time at that speed',ok&&v>0?(val.d*IN/v).toFixed(2)+' s':'—')+st('Max force at limit',(max/r/4.448).toFixed(0)+' lb');if(ok)msg+=a<2?' Little spare force, so it will start slowly.':' Spare force is left for accelerating.'}
+ if(mech==='arm'){const dps=rpm*6;res+=st('Swing speed',ok?dps.toFixed(0)+' °/s':'—')+st('Time at that speed',ok&&dps>0?(val.d/dps).toFixed(2)+' s':'—')+st('Max torque at limit',max.toFixed(0)+' Nm');if(ok&&max<1.5*T)msg='! It can hold the arm, with little to spare for moving it quickly.',col='--warn'}
+ if(mech==='intake'){const fps=rpm/60*2*Math.PI*r/.3048,ratio=val.d?fps/val.d:0;res+=st('Roller surface speed',ok?fps.toFixed(1)+' ft/s':'—')+st('Compared with drivetrain',ok&&val.d?ratio.toFixed(1)+'×':'—');if(ok&&val.d&&ratio<1.5){msg='! Strong enough, but slow for driving into game pieces. A common rule of thumb is 1.5 to 2 times drivetrain speed.';col='--warn'}if(x.id==='550')msg+=' Keep the limit low on a NEO 550: it heats quickly when jammed.'}
+ if(mech==='fly'){const free=u.wf/G,J=.5*val.w*LB*r*r,goal=val.d;let w=0,t=0;const dw=goal/400;let reach=goal>0&&goal<free;
+   for(let k=0;k<400&&reach;k++){const q=u.at((w+dw/2)*G),net=(q?q.t:0)*drive-T;if(net<=0){reach=false;break}t+=J*(dw*Math.PI/30)/net;w+=dw}
+   const volts=goal*G/w0*(12-i0*R)+I*R,surf=goal/60*2*Math.PI*r/.3048;
+   res+=st('Voltage to hold speed',volts.toFixed(1)+' V')+st('Spin-up time',reach?t.toFixed(2)+' s':'—')+st('Wheel surface speed',surf.toFixed(0)+' ft/s');
+   if(ok&&(!reach||volts>12)){msg='✕ It cannot reach that RPM. Lower the target or the ratio, or pick a faster motor.';col='--bad'}else if(ok){msg=volts>10?'! Reachable but little voltage to spare.':'✓ Reaches target speed.';col=volts>10?'--warn':'--ok'}}
+ $('mout').innerHTML=h+`<div>${res}</div><p style="color:var(${col});font-weight:700">${msg}</p>`+(T>0?`<button class="see" id="pu_see">See this load on motor curves →</button>`:'');
+ const b=$('pu_see');if(b)b.onclick=()=>toCurves(x.id,L,tm)}
+$('pu_m').innerHTML=M.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+['pu_m','pu_n','pu_g','pu_l'].forEach(i=>$(i).oninput=calcMech);pickMech('elev');
+
+function frame(ms){if(last!=null&&playing)th+=Math.min(.05,(ms-last)/1000)*+$('spd').value*1.6;drawSix(last==null?0:Math.min(.05,(ms-last)/1000));last=ms;drawMotors();drawSpur();planets.forEach(p=>p.draw(th*1.5));requestAnimationFrame(frame)}
+drawMotors();drawSpur();planets.forEach(p=>p.draw(0));requestAnimationFrame(frame);
+</script>
+</body>
+</html>

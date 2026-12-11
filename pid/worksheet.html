@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PID Tuning Worksheet — Team 4546</title>
+<style>
+:root{--red:#dc2626;--blue:#1d4ed8;--border:#d1d5db;--bg2:#f9fafb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;color:#111;background:#fff;padding:28px 36px;max-width:900px;margin:0 auto}
+.no-print{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:12px 16px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.no-print p{font-size:12px;color:#475569}
+.print-btn{background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:7px 16px;font-size:12px;cursor:pointer;font-family:inherit}
+.print-btn:hover{background:#1e40af}
+.header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:12px;border-bottom:2.5px solid #111}
+.team-block .num{font-size:28px;font-weight:700;color:var(--red);font-family:ui-monospace,monospace;line-height:1}
+.team-block .name{font-size:13px;font-weight:600}
+.team-block .sub{font-size:11px;color:#6b7280}
+.doc-title{text-align:right}
+.doc-title h1{font-size:18px;font-weight:700}
+.doc-title p{font-size:11px;color:#6b7280}
+/* Student info */
+.student-info{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:18px}
+.info-cell{padding:8px 12px}
+.info-cell:not(:last-child){border-right:1px solid var(--border)}
+.info-label{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:4px}
+.info-line{border-bottom:1px solid var(--border);height:22px}
+/* Section headers */
+.ws-section{margin-bottom:20px;page-break-inside:avoid}
+.ws-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;background:#111;color:#fff;padding:5px 12px;border-radius:4px;margin-bottom:0;display:flex;align-items:center;gap:8px}
+.ws-title .tag{font-size:10px;font-weight:500;background:#dc2626;padding:1px 6px;border-radius:3px}
+/* Tables */
+table{width:100%;border-collapse:collapse;margin-top:0;font-size:12px}
+th{background:var(--bg2);padding:7px 10px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#374151;border:1px solid var(--border)}
+td{padding:7px 10px;border:1px solid var(--border);vertical-align:top;line-height:1.5}
+td.write{background:#fafafa}
+td.write-lg{background:#fafafa;height:52px;vertical-align:top}
+.checkbox-row{display:flex;align-items:center;gap:6px;margin:3px 0}
+.cb{width:13px;height:13px;border:1px solid #9ca3af;border-radius:2px;flex-shrink:0;display:inline-block}
+/* Gain record table */
+.gain-table th:first-child{width:80px}
+.gain-table .step-num{font-size:10px;font-weight:700;color:var(--blue)}
+/* Response criteria */
+.criteria-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-top:0}
+.crit-cell{padding:8px 10px;border-right:1px solid var(--border);font-size:11px}
+.crit-cell:last-child{border-right:none}
+.crit-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#9ca3af;margin-bottom:4px}
+.crit-line{border-bottom:1px solid var(--border);height:20px;margin-top:4px}
+/* Sketch box */
+.sketch-box{border:1px dashed #9ca3af;border-radius:4px;height:130px;margin-top:0;display:flex;align-items:center;justify-content:center;color:#d1d5db;font-size:11px;font-style:italic}
+/* Notes */
+.notes-lines{margin-top:0}
+.note-line{border-bottom:1px solid var(--border);height:28px;margin-bottom:0}
+/* Signature */
+.sig-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:12px}
+.sig-cell .sig-line{border-bottom:1.5px solid #374151;height:32px;margin-bottom:3px}
+.sig-cell .sig-label{font-size:10px;color:#9ca3af}
+/* Step numbers */
+.steps ol{margin:8px 0 0 18px;font-size:12px;line-height:1.9}
+/* Color codes */
+.kp{color:#1d4ed8;font-weight:700}
+.ki{color:#b45309;font-weight:700}
+.kd{color:#0f766e;font-weight:700}
+@media print{
+  .no-print{display:none}
+  body{padding:16px 20px}
+  .ws-section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<style>.hublink{display:block;position:sticky;top:0;z-index:300;box-sizing:border-box;height:30px;padding:6px 16px;line-height:18px;font:13px/18px system-ui,sans-serif;background:#0f172a;color:#fff;text-decoration:none}@media print{.hublink{display:none}}</style>
+<a class="hublink" href="../index.html">← All training guides</a>
+
+<div class="no-print">
+  <p>📋 <strong>Printable worksheet</strong> — use in the lab, at practice, or at competition. Print double-sided to save paper.</p>
+  <button class="print-btn" onclick="window.print()">🖨 Print Worksheet</button>
+</div>
+
+<div class="header">
+  <div class="team-block">
+    <div class="num">4546</div>
+    <div class="name">Dover Shockwave Robotics</div>
+    <div class="sub">Dover, NH · FIRST Robotics Competition</div>
+  </div>
+  <div class="doc-title">
+    <h1>PID Tuning Worksheet</h1>
+    <p>Subsystem Lab Record · Season ________</p>
+  </div>
+</div>
+
+<!-- Student info -->
+<div class="student-info">
+  <div class="info-cell"><div class="info-label">Student Name</div><div class="info-line"></div></div>
+  <div class="info-cell"><div class="info-label">Subsystem / Mechanism</div><div class="info-line"></div></div>
+  <div class="info-cell"><div class="info-label">Date</div><div class="info-line"></div></div>
+</div>
+
+<!-- ── SECTION 1: Setup ── -->
+<div class="ws-section">
+  <div class="ws-title">Part 1 — System Setup &amp; Baseline</div>
+  <table>
+    <tr>
+      <th style="width:28%">Item</th>
+      <th>Your Value / Answer</th>
+    </tr>
+    <tr><td>Motor controller model</td><td class="write"></td></tr>
+    <tr><td>Sensor type &amp; port</td><td class="write"></td></tr>
+    <tr><td>Control loop period (ms)</td><td class="write"></td></tr>
+    <tr><td>Setpoint units (°, m/s, rpm…)</td><td class="write"></td></tr>
+    <tr><td>Max expected error at startup</td><td class="write"></td></tr>
+    <tr><td>Physical range (min → max setpoint)</td><td class="write"></td></tr>
+    <tr>
+      <td>Describe what "success" looks like for this mechanism</td>
+      <td class="write-lg"></td>
+    </tr>
+  </table>
+</div>
+
+<!-- ── SECTION 2: Step-by-step tuning log ── -->
+<div class="ws-section">
+  <div class="ws-title">Part 2 — Gain Tuning Log <span class="tag">P → D → I → FF</span></div>
+  <table class="gain-table">
+    <thead>
+      <tr>
+        <th>Step</th>
+        <th><span class="kp">Kp</span></th>
+        <th><span class="ki">Ki</span></th>
+        <th><span class="kd">Kd</span></th>
+        <th>kF / kG</th>
+        <th>Observed Behavior</th>
+        <th>Next Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="step-num">①</span><br>Start</td>
+        <td class="write">0</td><td class="write">0</td><td class="write">0</td><td class="write">0</td>
+        <td class="write-lg"></td><td class="write-lg"></td>
+      </tr>
+      <tr>
+        <td><span class="step-num">②</span><br>P only</td>
+        <td class="write"></td><td class="write">0</td><td class="write">0</td><td class="write"></td>
+        <td class="write-lg"></td><td class="write-lg"></td>
+      </tr>
+      <tr>
+        <td><span class="step-num">③</span><br>Add D</td>
+        <td class="write"></td><td class="write">0</td><td class="write"></td><td class="write"></td>
+        <td class="write-lg"></td><td class="write-lg"></td>
+      </tr>
+      <tr>
+        <td><span class="step-num">④</span><br>Small I</td>
+        <td class="write"></td><td class="write"></td><td class="write"></td><td class="write"></td>
+        <td class="write-lg"></td><td class="write-lg"></td>
+      </tr>
+      <tr>
+        <td><span class="step-num">⑤</span><br>Final</td>
+        <td class="write"></td><td class="write"></td><td class="write"></td><td class="write"></td>
+        <td class="write-lg"></td><td class="write-lg"></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ── SECTION 3: Response Criteria ── -->
+<div class="ws-section">
+  <div class="ws-title">Part 3 — Final Response Measurements</div>
+  <div class="criteria-grid">
+    <div class="crit-cell"><div class="crit-label">Rise Time (0 → 90% of SP)</div><div class="crit-line"></div><div style="font-size:10px;color:#9ca3af;margin-top:3px">Target: ≤ ___ ms</div></div>
+    <div class="crit-cell"><div class="crit-label">Overshoot (% above setpoint)</div><div class="crit-line"></div><div style="font-size:10px;color:#9ca3af;margin-top:3px">Target: ≤ ___ %</div></div>
+    <div class="crit-cell"><div class="crit-label">Settle Time (within ±5%)</div><div class="crit-line"></div><div style="font-size:10px;color:#9ca3af;margin-top:3px">Target: ≤ ___ ms</div></div>
+  </div>
+  <table style="margin-top:8px">
+    <tr>
+      <th>Criteria</th><th>Pass?</th><th>Notes</th>
+    </tr>
+    <tr>
+      <td>Reaches setpoint without steady-state error</td>
+      <td class="write" style="width:60px"><div class="checkbox-row"><span class="cb"></span>Yes &nbsp;<span class="cb"></span>No</div></td>
+      <td class="write"></td>
+    </tr>
+    <tr>
+      <td>No sustained oscillation</td>
+      <td class="write"><div class="checkbox-row"><span class="cb"></span>Yes &nbsp;<span class="cb"></span>No</div></td>
+      <td class="write"></td>
+    </tr>
+    <tr>
+      <td>Smooth motion (no twitching/jerking)</td>
+      <td class="write"><div class="checkbox-row"><span class="cb"></span>Yes &nbsp;<span class="cb"></span>No</div></td>
+      <td class="write"></td>
+    </tr>
+    <tr>
+      <td>Holds setpoint under external disturbance (push test)</td>
+      <td class="write"><div class="checkbox-row"><span class="cb"></span>Yes &nbsp;<span class="cb"></span>No</div></td>
+      <td class="write"></td>
+    </tr>
+    <tr>
+      <td>Safe under competition conditions (hard hitting, battery sag)</td>
+      <td class="write"><div class="checkbox-row"><span class="cb"></span>Yes &nbsp;<span class="cb"></span>No</div></td>
+      <td class="write"></td>
+    </tr>
+  </table>
+</div>
+
+<!-- ── SECTION 4: Response Sketch ── -->
+<div class="ws-section">
+  <div class="ws-title">Part 4 — Sketch the Step Response</div>
+  <table>
+    <tr>
+      <td style="width:50%;vertical-align:top;padding:10px">
+        <div style="font-size:11px;color:#374151;margin-bottom:6px">Draw your actual system response below. Label: setpoint line, overshoot (if any), settle time, and any oscillations observed.</div>
+        <div style="font-size:10px;color:#9ca3af;margin-bottom:4px">Hint: Y-axis = position/output · X-axis = time</div>
+        <div class="sketch-box">[ draw response curve here ]</div>
+      </td>
+      <td style="width:50%;vertical-align:top;padding:10px">
+        <div style="font-size:11px;color:#374151;margin-bottom:6px">Label which type of response you achieved:</div>
+        <div style="margin:6px 0"><div class="checkbox-row"><span class="cb"></span><span style="font-size:12px">Underdamped (oscillates, overshoots)</span></div></div>
+        <div style="margin:6px 0"><div class="checkbox-row"><span class="cb"></span><span style="font-size:12px">Overdamped (slow, no overshoot)</span></div></div>
+        <div style="margin:6px 0"><div class="checkbox-row"><span class="cb"></span><span style="font-size:12px">Critically damped (ideal — fast, no overshoot)</span></div></div>
+        <div style="margin:6px 0"><div class="checkbox-row"><span class="cb"></span><span style="font-size:12px">Unstable / oscillating (needs immediate re-tuning)</span></div></div>
+        <div style="margin-top:10px;font-size:11px;color:#374151">What caused the biggest challenge during tuning?</div>
+        <div style="border-bottom:1px solid var(--border);height:24px;margin-top:6px"></div>
+        <div style="border-bottom:1px solid var(--border);height:24px;margin-top:4px"></div>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<!-- ── SECTION 5: FRC-Specific ── -->
+<div class="ws-section">
+  <div class="ws-title">Part 5 — FRC Subsystem Checklist</div>
+  <table>
+    <tr>
+      <th>Item</th><th style="width:25%">Check When Done</th><th>Comments</th>
+    </tr>
+    <tr><td>Motor set to BRAKE mode (not COAST)</td><td class="write"><div class="checkbox-row"><span class="cb"></span>Done</div></td><td class="write"></td></tr>
+    <tr><td>Current limits configured on motor controller</td><td class="write"><div class="checkbox-row"><span class="cb"></span>Done</div></td><td class="write"></td></tr>
+    <tr><td>Soft limits set in code (min/max angle or position)</td><td class="write"><div class="checkbox-row"><span class="cb"></span>Done</div></td><td class="write"></td></tr>
+    <tr><td>Integral windup capped (<code>setIntegratorRange</code>)</td><td class="write"><div class="checkbox-row"><span class="cb"></span>Done</div></td><td class="write"></td></tr>
+    <tr><td>Encoder verified (reads 0 at home position)</td><td class="write"><div class="checkbox-row"><span class="cb"></span>Done</div></td><td class="write"></td></tr>
+    <tr><td>Tested with a low battery (&lt;12.0V)</td><td class="write"><div class="checkbox-row"><span class="cb"></span>Done</div></td><td class="write"></td></tr>
+    <tr><td>Gains logged in code comments &amp; committed to Git</td><td class="write"><div class="checkbox-row"><span class="cb"></span>Done</div></td><td class="write"></td></tr>
+    <tr><td>Mentor / Lead review sign-off</td><td class="write"><div class="checkbox-row"><span class="cb"></span>Done</div></td><td class="write"></td></tr>
+  </table>
+</div>
+
+<!-- ── Notes ── -->
+<div class="ws-section">
+  <div class="ws-title">Additional Notes</div>
+  <div class="notes-lines" style="padding:8px 0">
+    <div class="note-line"></div><div class="note-line"></div><div class="note-line"></div>
+    <div class="note-line"></div><div class="note-line"></div><div class="note-line"></div>
+  </div>
+</div>
+
+<!-- ── Signatures ── -->
+<div class="sig-row">
+  <div class="sig-cell"><div class="sig-line"></div><div class="sig-label">Student signature</div></div>
+  <div class="sig-cell"><div class="sig-line"></div><div class="sig-label">Mentor / Lead review</div></div>
+  <div class="sig-cell"><div class="sig-line"></div><div class="sig-label">Date completed</div></div>
+</div>
+
+<p id="aicredit" style="margin-top:14px;padding-top:8px;border-top:1px solid #e5e7eb;font-size:10px;line-height:1.5;color:#4b5563">Claude, an AI assistant made by Anthropic, researched and collected the information, and drafted this guide, including its text, diagrams and code. Shockwave mentors chose the topics, content and material, structure, format, visual style and interactive features, and review the guide before it is used with students.</p>
+<div style="margin-top:8px;display:flex;justify-content:space-between;font-size:10px;color:#4b5563">
+  <span>Team 4546 · Dover Shockwave Robotics · PID Tuning Worksheet</span>
+</div>
+
+</body>
+</html>

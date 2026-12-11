@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PID Practice Problems — Team 4546</title>
+<style>
+:root{--red:#dc2626;--blue:#3b82f6;--blue-dark:#1d4ed8;--green:#10b981;--amber:#f59e0b;--purple:#8b5cf6;--border:#e5e7eb;--bg2:#f9fafb;--bg3:#f3f4f6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-sans-serif,system-ui,sans-serif;font-size:15px;color:#111827;background:#fff;line-height:1.65}
+.site-header{background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#fff;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.team-num{font-size:30px;font-weight:700;color:#dc2626;font-family:ui-monospace,monospace}
+.team-name{font-size:14px;font-weight:600}
+.team-sub{font-size:11px;color:#94a3b8}
+.page-title{font-size:15px;color:#cbd5e1;text-align:right}
+.page-title strong{display:block;font-size:18px;color:#fff}
+.container{max-width:840px;margin:0 auto;padding:36px 24px}
+.intro-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:16px 20px;margin-bottom:32px;font-size:14px;line-height:1.7}
+.intro-box strong{color:var(--blue-dark)}
+/* Section headers */
+.ex-section{margin-bottom:40px}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid var(--border)}
+.section-num{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
+.section-title{font-size:18px;font-weight:600}
+.section-level{font-size:12px;color:#6b7280;margin-top:1px}
+/* Questions */
+.q-block{background:#fff;border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px}
+.q-num{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#9ca3af;margin-bottom:8px}
+.q-text{font-size:14.5px;line-height:1.75;margin-bottom:14px}
+.q-text code{background:var(--bg3);padding:1px 6px;border-radius:4px;font-size:13px}
+.choices{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.choice{display:flex;align-items:flex-start;gap:10px;padding:9px 13px;border-radius:7px;border:1px solid var(--border);cursor:pointer;font-size:13.5px;line-height:1.5;transition:all .12s;background:#fff}
+.choice:hover{background:var(--bg2);border-color:#94a3b8}
+.choice.selected{border-color:var(--blue);background:#eff6ff}
+.choice.correct{border-color:var(--green);background:#f0fdf4;color:#065f46}
+.choice.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b}
+.choice-label{font-weight:700;flex-shrink:0;font-family:ui-monospace,monospace;margin-top:1px}
+.check-btn{font-size:13px;padding:7px 16px;border-radius:7px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;font-family:inherit;transition:all .12s}
+.check-btn:hover{background:var(--blue-dark)}
+.check-btn:disabled{opacity:.5;cursor:default}
+.reveal-btn{font-size:13px;padding:7px 16px;border-radius:7px;border:1px solid var(--border);background:#fff;color:#374151;cursor:pointer;font-family:inherit;margin-left:8px}
+.reveal-btn:hover{background:var(--bg2)}
+/* Answer reveal */
+.answer-box{display:none;margin-top:14px;padding:14px 16px;border-radius:8px;border-left:3px solid var(--green);background:#f0fdf4;font-size:13.5px;line-height:1.8}
+.answer-box.show{display:block}
+.answer-box .answer-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#065f46;margin-bottom:8px}
+.answer-box code{background:#dcfce7;padding:1px 5px;border-radius:3px;font-size:12px}
+/* Short answer */
+.short-answer{width:100%;border:1px solid var(--border);border-radius:7px;padding:10px 13px;font-size:13.5px;font-family:inherit;resize:vertical;min-height:72px;background:#fafafa}
+.short-answer:focus{outline:none;border-color:var(--blue);background:#fff}
+/* Calculation box */
+.calc-box{background:#0f172a;border-radius:8px;padding:16px;font-family:ui-monospace,'Courier New',monospace;font-size:13px;line-height:1.9;color:#e2e8f0;margin:12px 0;white-space:pre}
+.calc-box .c{color:#64748b}
+.calc-box .h{color:#7dd3fc}
+/* Score bar */
+.score-bar{background:var(--bg3);border-radius:10px;padding:16px 20px;margin-top:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.score-val{font-size:22px;font-weight:700;color:var(--blue-dark)}
+/* Tags */
+.tag{display:inline-block;font-size:10.5px;font-weight:500;padding:2px 8px;border-radius:4px;margin-bottom:10px}
+.tag-math{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.tag-frc{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+.tag-calc{background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe}
+/* Footer */
+footer{background:var(--bg3);border-top:1px solid var(--border);padding:16px 32px;font-size:12px;color:#9ca3af;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:40px}
+footer a{color:#9ca3af;text-decoration:none}
+footer a:hover{color:#374151}
+@media(max-width:560px){.container{padding:20px 14px}.site-header{padding:14px 16px}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<style>.hublink{display:block;position:sticky;top:0;z-index:300;box-sizing:border-box;height:30px;padding:6px 16px;line-height:18px;font:13px/18px system-ui,sans-serif;background:#0f172a;color:#fff;text-decoration:none}@media print{.hublink{display:none}}</style>
+<a class="hublink" href="../index.html">← All training guides</a>
+
+<header class="page-head" style="max-width:840px">
+  <p class="sub">Dover Shockwave Robotics · Training demo</p>
+  <h1>PID practice problems</h1>
+</header>
+
+<div class="container">
+
+<div class="intro-box">
+  <strong>Instructions:</strong> Work through each section in order — they build on each other. Multiple-choice questions have instant feedback. Short-answer and calculation questions reveal a model answer when you click "Show Answer." Work out calculations on paper first, then check.<br>
+  <span style="color:#6b7280;font-size:13px">Sections: ① Concepts · ② Math · ③ Tuning Diagnosis · ④ FRC Swerve · ⑤ Arm Control · ⑥ Vision</span>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 1 — CONCEPTS
+════════════════════════════════════════════ -->
+<div class="ex-section">
+  <div class="section-header">
+    <div class="section-num" style="background:#3b82f6">1</div>
+    <div><div class="section-title">Core Concepts</div><div class="section-level">All levels · Pre-Calc and up</div></div>
+  </div>
+
+  <div class="q-block" id="q1">
+    <div class="q-num">Question 1.1 — Multiple Choice</div>
+    <span class="tag tag-math">Conceptual</span>
+    <div class="q-text">In a PID control loop, the <strong>error</strong> is defined as:</div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q1')"><span class="choice-label">A</span>The output voltage sent to the motor</div>
+      <div class="choice" onclick="select(this,'q1')"><span class="choice-label">B</span>setpoint − current sensor measurement</div>
+      <div class="choice" onclick="select(this,'q1')"><span class="choice-label">C</span>current sensor measurement − setpoint</div>
+      <div class="choice" onclick="select(this,'q1')"><span class="choice-label">D</span>The rate at which the mechanism is moving</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q1','B')">Check</button>
+    <div class="answer-box" id="q1-ans">
+      <div class="answer-label">Answer</div>
+      <strong>B — setpoint − current measurement.</strong><br>
+      Error is always SP − measurement. A positive error means you're below target; negative means you've gone past it. This sign convention matters — it determines which direction the motor pushes.
+    </div>
+  </div>
+
+  <div class="q-block" id="q2">
+    <div class="q-num">Question 1.2 — Multiple Choice</div>
+    <span class="tag tag-math">Conceptual</span>
+    <div class="q-text">Which PID term is most responsible for eliminating a <em>steady-state error</em> that persists even after the system appears to have settled?</div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q2')"><span class="choice-label">A</span>Proportional (Kp)</div>
+      <div class="choice" onclick="select(this,'q2')"><span class="choice-label">B</span>Integral (Ki)</div>
+      <div class="choice" onclick="select(this,'q2')"><span class="choice-label">C</span>Derivative (Kd)</div>
+      <div class="choice" onclick="select(this,'q2')"><span class="choice-label">D</span>Feedforward (kF)</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q2','B')">Check</button>
+    <div class="answer-box" id="q2-ans">
+      <div class="answer-label">Answer</div>
+      <strong>B — Integral (Ki).</strong><br>
+      When a small error persists, the integral term accumulates it over time until it grows large enough to push through friction or other disturbances. P alone can't fully eliminate offset because as error shrinks, so does the P output — so it reaches equilibrium short of the setpoint.
+    </div>
+  </div>
+
+  <div class="q-block" id="q3">
+    <div class="q-num">Question 1.3 — Multiple Choice</div>
+    <span class="tag tag-math">Conceptual</span>
+    <div class="q-text">A robot arm oscillates back and forth around the target angle and never settles. The most likely cause is:</div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q3')"><span class="choice-label">A</span>Kp is too low</div>
+      <div class="choice" onclick="select(this,'q3')"><span class="choice-label">B</span>Kd is too high</div>
+      <div class="choice" onclick="select(this,'q3')"><span class="choice-label">C</span>Kp is too high (and/or Kd is too low)</div>
+      <div class="choice" onclick="select(this,'q3')"><span class="choice-label">D</span>Ki is too low</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q3','C')">Check</button>
+    <div class="answer-box" id="q3-ans">
+      <div class="answer-label">Answer</div>
+      <strong>C — Kp too high (and/or Kd too low).</strong><br>
+      When Kp is too high, the controller overcorrects — it pushes so hard toward the setpoint that it flies past, creating a new error in the opposite direction, and the cycle repeats. Adding Kd (derivative damping) resists this rapid change and pulls the brakes as the mechanism approaches the target.
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-num">Question 1.4 — Short Answer</div>
+    <span class="tag tag-math">Conceptual</span>
+    <div class="q-text">In your own words, explain the "shock absorber" analogy for the Derivative term. What does it "resist"?</div>
+    <textarea class="short-answer" placeholder="Write your answer here..."></textarea>
+    <br><button class="reveal-btn" onclick="toggleAnswer('q1-4-ans')">Show Answer</button>
+    <div class="answer-box" id="q1-4-ans">
+      <div class="answer-label">Model Answer</div>
+      A shock absorber in a car resists <em>rapid changes in position</em> — if you hit a bump, it doesn't let the wheel slam up instantly. The Derivative term does the same thing to error: it resists rapid changes in error. When the mechanism is approaching the setpoint quickly (error changing fast = large negative slope), the D term produces a large opposing output — like a brake — that slows the approach so the system doesn't overshoot. D doesn't care how big the error is, only how fast it's changing.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 2 — MATH
+════════════════════════════════════════════ -->
+<div class="ex-section">
+  <div class="section-header">
+    <div class="section-num" style="background:#8b5cf6">2</div>
+    <div><div class="section-title">Math — Calculating PID Output</div><div class="section-level">Pre-Calc · AP Calc</div></div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-num">Question 2.1 — Calculation (Pre-Calc)</div>
+    <span class="tag tag-math">Arithmetic</span>
+    <div class="q-text">
+      A swerve module steer motor runs a PID loop every 20ms (dt = 0.02s).<br>
+      Given: <code>Kp = 0.5</code> · <code>Ki = 0</code> · <code>Kd = 0.02</code><br>
+      This cycle: <code>setpoint = 90°</code> · <code>current = 84°</code> · <code>prev_error = 8°</code><br>
+      <strong>Calculate the total PID output.</strong>
+    </div>
+    <textarea class="short-answer" placeholder="Show your work here: error = ?, P_term = ?, D_term = ?, output = ?" style="min-height:90px"></textarea>
+    <br><button class="reveal-btn" onclick="toggleAnswer('q2-1-ans')">Show Answer</button>
+    <div class="answer-box" id="q2-1-ans">
+      <div class="answer-label">Step-by-step Solution</div>
+      <div class="calc-box"><span class="c">// Step 1: Calculate current error</span>
+error = setpoint − current = 90° − 84° = <span class="h">6°</span>
+
+<span class="c">// Step 2: P term</span>
+P_term = Kp × error = 0.5 × 6 = <span class="h">3.0</span>
+
+<span class="c">// Step 3: D term (no I since Ki = 0)</span>
+D_term = Kd × (error − prev_error) / dt
+       = 0.02 × (6 − 8) / 0.02
+       = 0.02 × (−100)
+       = <span class="h">−2.0</span>   ← negative because error is decreasing (good!)
+
+<span class="c">// Step 4: Total output</span>
+output = P_term + D_term = 3.0 + (−2.0) = <span class="h">1.0</span></div>
+      The D term is negative here because the error is <em>decreasing</em> (from 8° to 6°) — the mechanism is already approaching the target, so D is applying the brakes.
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-num">Question 2.2 — Calculation</div>
+    <span class="tag tag-math">Arithmetic</span>
+    <div class="q-text">
+      Using the same loop (dt = 0.02s) with <code>Kp=0.5, Ki=0.3, Kd=0</code>:<br>
+      Over the past 3 cycles, the errors were: <code>5°, 4°, 3°</code> (current cycle = 3°).<br>
+      The accumulated integral so far (from previous cycles) is <code>I_prev = 0.18</code>.<br>
+      <strong>What is the new I_term and total output this cycle?</strong>
+    </div>
+    <textarea class="short-answer" placeholder="Show your work..." style="min-height:90px"></textarea>
+    <br><button class="reveal-btn" onclick="toggleAnswer('q2-2-ans')">Show Answer</button>
+    <div class="answer-box" id="q2-2-ans">
+      <div class="answer-label">Step-by-step Solution</div>
+      <div class="calc-box"><span class="c">// Accumulate integral this cycle</span>
+I_accum = I_prev + (Ki × error × dt)
+        = 0.18 + (0.3 × 3° × 0.02)
+        = 0.18 + 0.018
+        = <span class="h">0.198</span>
+
+<span class="c">// I_term is Ki × I_accum? No — in the standard form:</span>
+<span class="c">// I_term = I_accum (already includes Ki multiplication in accumulation)</span>
+I_term = 0.198
+
+P_term = 0.5 × 3 = 1.5
+
+output = P_term + I_term = 1.5 + 0.198 = <span class="h">1.698</span></div>
+      Notice the integral is growing even though the error is shrinking — that's it doing its job, building up credit for all the past error. If the error eventually hits 0, the integral holds the system there.
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-num">Question 2.3 — AP Calculus Connection</div>
+    <span class="tag tag-calc">Calculus</span>
+    <div class="q-text">
+      The PID integral term is <code>Ki · ∫₀ᵗ e(τ) dτ</code>.<br>
+      If the error graph is a straight line decreasing from <code>e(0) = 10</code> to <code>e(2) = 0</code> over 2 seconds, what is the exact value of ∫₀² e(τ) dτ? What geometric shape is this?
+    </div>
+    <textarea class="short-answer" placeholder="Hint: what shape does a linear error curve make under the curve?"></textarea>
+    <br><button class="reveal-btn" onclick="toggleAnswer('q2-3-ans')">Show Answer</button>
+    <div class="answer-box" id="q2-3-ans">
+      <div class="answer-label">Solution</div>
+      The error forms a <strong>right triangle</strong> on the e(t) graph — base = 2 seconds, height = 10 (the initial error).<br><br>
+      <code>∫₀² e(τ) dτ = (1/2) × base × height = (1/2) × 2 × 10 = <strong>10</strong></code><br><br>
+      So the I_term contribution over those 2 seconds = Ki × 10. This is why the integral term "accumulates" — it's literally computing the area under the error-vs-time curve. A large area means the system has been off target for a long time or by a large amount.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 3 — TUNING DIAGNOSIS
+════════════════════════════════════════════ -->
+<div class="ex-section">
+  <div class="section-header">
+    <div class="section-num" style="background:#f59e0b">3</div>
+    <div><div class="section-title">Tuning Diagnosis</div><div class="section-level">All levels</div></div>
+  </div>
+
+  <div class="q-block" id="q3a">
+    <div class="q-num">Question 3.1 — Diagnosis</div>
+    <span class="tag tag-frc">FRC Lab</span>
+    <div class="q-text">
+      You test a swerve drive steer motor. The module rotates toward the target angle but <em>slowly creeps to the setpoint and never quite reaches it</em>, always ending up ~2° short. Battery is fully charged. What is the most likely cause and fix?
+    </div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q3a')"><span class="choice-label">A</span>Kp is too high — reduce it</div>
+      <div class="choice" onclick="select(this,'q3a')"><span class="choice-label">B</span>Kd is too high — remove it</div>
+      <div class="choice" onclick="select(this,'q3a')"><span class="choice-label">C</span>Steady-state error from friction — increase Kp or add small Ki</div>
+      <div class="choice" onclick="select(this,'q3a')"><span class="choice-label">D</span>Sensor is broken</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q3a','C')">Check</button>
+    <div class="answer-box" id="q3a-ans">
+      <div class="answer-label">Answer</div>
+      <strong>C — Steady-state error due to friction.</strong><br>
+      The P term alone shrinks as it approaches the setpoint — at 2° off, it's only producing a small output, possibly not enough to overcome stiction in the gears/bearings. Fix: increase Kp so even a small error produces enough force, or add a small Ki so the integral grows until it pushes through. For swerve steer, a small static friction feedforward (kS) is also very effective.
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-num">Question 3.2 — Short Answer</div>
+    <span class="tag tag-frc">FRC Lab</span>
+    <div class="q-text">An arm PID loop was working fine during practice but at competition the arm <em>oscillates more</em> and sometimes overshoots dangerously. You haven't changed any code. Name two likely causes and a fix for each.</div>
+    <textarea class="short-answer" style="min-height:90px" placeholder="Cause 1: ..., Fix 1: ... | Cause 2: ..., Fix 2: ..."></textarea>
+    <br><button class="reveal-btn" onclick="toggleAnswer('q3-2-ans')">Show Answer</button>
+    <div class="answer-box" id="q3-2-ans">
+      <div class="answer-label">Model Answer</div>
+      <strong>Cause 1: Low battery voltage.</strong> At competition, batteries sag under load. Lower voltage means slower motor response → the PID loop "thinks" it needs to push harder → oscillation. Fix: reduce Kp slightly for competition, or use voltage compensation on the motor controller.<br><br>
+      <strong>Cause 2: Different mechanism weight.</strong> A game piece on the arm changes the moment of inertia and gravity load. Fix: retune kG (gravity feedforward) with the game piece attached, or add weight-adjusted profiles.<br><br>
+      <em>Bonus: carpet friction vs. smooth floor changes drive behavior, and bumper weight affects arm balance.</em>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 4 — FRC SWERVE
+════════════════════════════════════════════ -->
+<div class="ex-section">
+  <div class="section-header">
+    <div class="section-num" style="background:#10b981">4</div>
+    <div><div class="section-title">FRC Swerve Drive</div><div class="section-level">FRC-specific</div></div>
+  </div>
+
+  <div class="q-block" id="q4a">
+    <div class="q-num">Question 4.1 — Multiple Choice</div>
+    <span class="tag tag-frc">Swerve</span>
+    <div class="q-text">A swerve module needs to rotate from <strong>5°</strong> to <strong>355°</strong>. Without continuous input handling, the PID error would be −350°. With <code>enableContinuousInput(-180, 180)</code>, what does the error become?</div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q4a')"><span class="choice-label">A</span>−350° (unchanged)</div>
+      <div class="choice" onclick="select(this,'q4a')"><span class="choice-label">B</span>+10°</div>
+      <div class="choice" onclick="select(this,'q4a')"><span class="choice-label">C</span>−10°</div>
+      <div class="choice" onclick="select(this,'q4a')"><span class="choice-label">D</span>+350°</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q4a','B')">Check</button>
+    <div class="answer-box" id="q4a-ans">
+      <div class="answer-label">Answer</div>
+      <strong>B — +10°.</strong><br>
+      355° → 5° going the "wrong way" is 350°. But going the short way (5° → 355° passing through 0°) is only 10°. <code>inputModulus(5 − 355, −180, 180)</code> = inputModulus(−350, −180, 180) = <strong>+10°</strong>. The module rotates just 10° clockwise instead of 350° counterclockwise. Without this, swerve modules spin the long way constantly — burning time and energy.
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-num">Question 4.2 — Short Answer</div>
+    <span class="tag tag-frc">Swerve</span>
+    <div class="q-text">Why do we use <em>feedforward</em> on the swerve drive PID loop but often not on the steer loop? What problem does feedforward solve for the drive motor that P+I alone struggles with?</div>
+    <textarea class="short-answer" placeholder="Think about what the drive motor has to do vs. the steer motor..."></textarea>
+    <br><button class="reveal-btn" onclick="toggleAnswer('q4-2-ans')">Show Answer</button>
+    <div class="answer-box" id="q4-2-ans">
+      <div class="answer-label">Model Answer</div>
+      The <strong>drive motor</strong> has to spin continuously at a target velocity. Without feedforward, the PID only gets a large error at the start → pushes hard → velocity overshoots → error goes negative → backs off. It oscillates around the target. Feedforward says "at 3 m/s, you probably need about X volts" — so you start near the right output and PID only makes small corrections. <br><br>
+      The <strong>steer motor</strong> is a position controller — it only moves to correct angle and then holds. The error naturally goes to zero at the target, so P+I works well. Feedforward is less critical (though a small kS for friction helps). The duty cycles are also much lower for steer vs drive.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 5 — ARM
+════════════════════════════════════════════ -->
+<div class="ex-section">
+  <div class="section-header">
+    <div class="section-num" style="background:#f97316">5</div>
+    <div><div class="section-title">Arm Control &amp; Gravity Feedforward</div><div class="section-level">Trig + FRC</div></div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-num">Question 5.1 — Calculation</div>
+    <span class="tag tag-math">Trigonometry</span>
+    <div class="q-text">
+      An arm's gravity feedforward is: <code>output = kG · cos(θ)</code> where kG = 0.45V and θ is the arm angle from horizontal.<br>
+      Calculate the feedforward output at: <strong>(a) 0°</strong>, <strong>(b) 30°</strong>, <strong>(c) 60°</strong>, <strong>(d) 90°</strong>.<br>
+      <em>Round to 3 decimal places.</em>
+    </div>
+    <textarea class="short-answer" placeholder="a) θ=0°: output = ?   b) θ=30°: output = ?   c) θ=60°: ...   d) θ=90°: ..." style="min-height:90px"></textarea>
+    <br><button class="reveal-btn" onclick="toggleAnswer('q5-1-ans')">Show Answer</button>
+    <div class="answer-box" id="q5-1-ans">
+      <div class="answer-label">Solutions</div>
+      <div class="calc-box">kG = 0.45V
+
+(a) θ = 0°:   0.45 × cos(0°)   = 0.45 × 1.000 = <span class="h">0.450 V</span>  ← max effort
+(b) θ = 30°:  0.45 × cos(30°)  = 0.45 × 0.866 = <span class="h">0.390 V</span>
+(c) θ = 60°:  0.45 × cos(60°)  = 0.45 × 0.500 = <span class="h">0.225 V</span>
+(d) θ = 90°:  0.45 × cos(90°)  = 0.45 × 0.000 = <span class="h">0.000 V</span>  ← no gravity load</div>
+      Notice: as the arm goes vertical, gravity stops pulling it sideways — the FF approaches zero. The PID only needs to hold the arm statically at 90° against any slight disturbances.
+    </div>
+  </div>
+
+  <div class="q-block" id="q5b">
+    <div class="q-num">Question 5.2 — Multiple Choice</div>
+    <span class="tag tag-frc">Arm</span>
+    <div class="q-text">You're tuning an arm and the arm <em>slowly sags below the setpoint</em> when at 0° (horizontal) but holds perfectly at 90° (vertical). No Ki. What is the best first fix?</div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q5b')"><span class="choice-label">A</span>Increase Kp</div>
+      <div class="choice" onclick="select(this,'q5b')"><span class="choice-label">B</span>Increase Kd</div>
+      <div class="choice" onclick="select(this,'q5b')"><span class="choice-label">C</span>Increase kG (gravity feedforward constant)</div>
+      <div class="choice" onclick="select(this,'q5b')"><span class="choice-label">D</span>Add Ki</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q5b','C')">Check</button>
+    <div class="answer-box" id="q5b-ans">
+      <div class="answer-label">Answer</div>
+      <strong>C — Increase kG.</strong><br>
+      The arm is fine at 90° (where cos(90°)=0, so kG doesn't matter) but sags at 0° (where cos(0°)=1, so kG is at full effect). The problem is exactly gravity-related and angle-dependent — that's precisely what kG corrects. Increasing Kp would also push harder but would cause oscillation elsewhere; kG is the targeted, clean fix.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 6 — VISION
+════════════════════════════════════════════ -->
+<div class="ex-section">
+  <div class="section-header">
+    <div class="section-num" style="background:#8b5cf6">6</div>
+    <div><div class="section-title">Vision-Guided Swerve</div><div class="section-level">Advanced</div></div>
+  </div>
+
+  <div class="q-block" id="q6a">
+    <div class="q-num">Question 6.1 — Multiple Choice</div>
+    <span class="tag tag-frc">Vision</span>
+    <div class="q-text">In a vision-guided swerve system using two independent PIDs (heading and distance), both PIDs output to the same <code>ChassisSpeeds</code> object. How do the two PIDs avoid interfering with each other?</div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q6a')"><span class="choice-label">A</span>They take turns running on alternating robot loop cycles</div>
+      <div class="choice" onclick="select(this,'q6a')"><span class="choice-label">B</span>They control orthogonal dimensions — one controls rotation, the other controls forward velocity</div>
+      <div class="choice" onclick="select(this,'q6a')"><span class="choice-label">C</span>The driver manually selects which PID is active</div>
+      <div class="choice" onclick="select(this,'q6a')"><span class="choice-label">D</span>A master PID coordinates between them</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q6a','B')">Check</button>
+    <div class="answer-box" id="q6a-ans">
+      <div class="answer-label">Answer</div>
+      <strong>B — orthogonal dimensions.</strong><br>
+      The heading PID outputs <em>rotation speed</em> (ω, rad/s) and the distance PID outputs <em>forward speed</em> (vx, m/s). These go into completely separate fields of <code>ChassisSpeeds(vx, vy, omega)</code>. Holonomic swerve can execute both independently and simultaneously — this is one of swerve's biggest advantages over tank drive, which cannot translate and rotate at the same time.
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-num">Question 6.2 — Short Answer</div>
+    <span class="tag tag-frc">Vision</span>
+    <div class="q-text">Camera image processing introduces a latency of ~100ms. Why does this matter for PID control, and what WPILib mechanism is used to compensate for it?</div>
+    <textarea class="short-answer" placeholder="Think: what happens if you feed PID a measurement from 100ms ago as if it were current?"></textarea>
+    <br><button class="reveal-btn" onclick="toggleAnswer('q6-2-ans')">Show Answer</button>
+    <div class="answer-box" id="q6-2-ans">
+      <div class="answer-label">Model Answer</div>
+      If the PID uses a position measurement from 100ms ago as if it were current, the robot may have already moved significantly — so the "error" is stale and the correction is wrong or late. At 5 m/s, the robot moves 50cm in 100ms — easily enough to miss a target or crash.<br><br>
+      WPILib's <strong>SwerveDrivePoseEstimator</strong> (a Kalman filter) handles this via <code>addVisionMeasurement(pose, timestamp)</code> — you pass the <em>capture timestamp</em> of the frame, not the current time. The estimator retroactively corrects its pose history using the delayed measurement, and the forward-projected current pose is accurate. This way the PID gets an estimated present-time position, not the stale camera frame.
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<p class="ai-credit" id="aicredit">Claude, an AI assistant made by Anthropic, researched and collected the information, and drafted this guide, including its text, diagrams and code. Shockwave mentors chose the topics, content and material, structure, format, visual style and interactive features, and review the guide before it is used with students.</p>
+
+<footer>
+  <span>Team 4546 · Dover Shockwave Robotics · PID Practice Problems</span>
+  <span>
+    <a href="index.html">← Interactive Guide</a> &nbsp;|&nbsp;
+    <a href="worksheet.html">Tuning Worksheet</a> &nbsp;|&nbsp;
+    <a href="snippets.html">Code Snippets</a>
+  </span>
+</footer>
+
+<script>
+function select(el, qid) {
+  document.querySelectorAll('#' + qid + ' .choice').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function checkMC(qid, correct) {
+  const block = document.getElementById(qid);
+  const choices = block.querySelectorAll('.choice');
+  const labels = ['A','B','C','D'];
+  let selected = null;
+  choices.forEach((c, i) => { if (c.classList.contains('selected')) selected = labels[i]; });
+  if (!selected) { alert('Select an answer first.'); return; }
+  choices.forEach((c, i) => {
+    if (labels[i] === correct) c.classList.add('correct');
+    else if (labels[i] === selected && selected !== correct) c.classList.add('wrong');
+  });
+  const ans = document.getElementById(qid + '-ans');
+  if (ans) ans.classList.add('show');
+  block.querySelector('.check-btn').disabled = true;
+}
+function toggleAnswer(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('show');
+}
+</script>
+</body>
+</html>

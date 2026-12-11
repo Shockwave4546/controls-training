@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PID Control Systems — Team 4546 Dover Shockwave Robotics</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --blue:#3b82f6; --blue-light:#eff6ff; --blue-dark:#1d4ed8;
+  --amber:#f59e0b; --amber-light:#fffbeb; --amber-dark:#b45309;
+  --teal:#14b8a6; --teal-light:#f0fdfa; --teal-dark:#0f766e;
+  --green:#10b981; --green-light:#f0fdf4; --green-dark:#065f46;
+  --purple:#8b5cf6; --purple-light:#f5f3ff; --purple-dark:#6d28d9;
+  --orange:#f97316;
+  --bg:#ffffff; --bg2:#f8fafc; --bg3:#f1f5f9;
+  --text:#0f172a; --text2:#475569; --text3:#94a3b8;
+  --border:#e2e8f0; --radius:10px; --radius-sm:6px;
+  --shock-red:#dc2626; --shock-blue:#1d4ed8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.65}
+a{color:var(--blue)}
+code{font-family:ui-monospace,'Courier New',monospace;font-size:12.5px;background:var(--bg3);padding:1px 5px;border-radius:4px}
+
+/* ── Header ── */
+.site-header{background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);color:#fff;padding:20px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.team-logo{display:flex;align-items:center;gap:14px}
+.team-num{font-size:36px;font-weight:700;color:var(--shock-red);letter-spacing:-1px;font-family:ui-monospace,monospace}
+.team-info{display:flex;flex-direction:column}
+.team-name{font-size:16px;font-weight:600;color:#fff;letter-spacing:.02em}
+.team-sub{font-size:11px;color:#94a3b8;letter-spacing:.06em;text-transform:uppercase}
+.guide-title{font-size:13px;color:#cbd5e1;text-align:right}
+.guide-title strong{display:block;font-size:17px;color:#fff}
+
+/* ── Nav ── */
+.sticky-nav{position:sticky;top:30px;z-index:100;background:var(--bg);border-bottom:1px solid var(--border);padding:0 32px;display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.sticky-nav a{text-decoration:none;white-space:nowrap;padding:13px 16px;font-size:13px;color:var(--text2);border-bottom:2.5px solid transparent;transition:all .15s;font-weight:500}
+.sticky-nav a:hover{color:var(--text);border-bottom-color:var(--border)}
+.sticky-nav a.active{color:var(--blue-dark);border-bottom-color:var(--blue)}
+
+/* ── Layout ── */
+.container{max-width:920px;margin:0 auto;padding:40px 24px}
+.section{padding-bottom:52px;margin-bottom:52px;border-bottom:1px solid var(--border)}
+.section:last-child{border-bottom:none}
+h2{font-size:22px;font-weight:600;margin-bottom:6px;line-height:1.3}
+h3{font-size:16px;font-weight:600;margin:22px 0 10px}
+.section-intro{font-size:14px;color:var(--text2);margin-bottom:22px;max-width:680px;line-height:1.7}
+.frc-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:4px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;margin-bottom:12px;letter-spacing:.04em;text-transform:uppercase}
+
+/* ── Cards ── */
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.card{background:var(--bg2);border-radius:var(--radius);padding:16px;font-size:13px;line-height:1.7;border:1px solid var(--border)}
+.card-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:7px}
+
+/* ── Term Cards ── */
+.term-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.term-card{border-radius:var(--radius);padding:18px;border:1.5px solid}
+.term-letter{font-size:32px;font-weight:700;font-family:ui-monospace,monospace;margin-bottom:2px}
+.term-name{font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:11px}
+.term-body{font-size:13px;line-height:1.7;color:var(--text2)}
+.term-p{border-color:var(--blue);background:var(--blue-light)}
+.term-p .term-letter,.term-p .term-name{color:var(--blue-dark)}
+.term-i{border-color:var(--amber);background:var(--amber-light)}
+.term-i .term-letter,.term-i .term-name{color:var(--amber-dark)}
+.term-d{border-color:var(--teal);background:var(--teal-light)}
+.term-d .term-letter,.term-d .term-name{color:var(--teal-dark)}
+
+/* ── Math blocks ── */
+.math-block{margin:12px 0;padding:14px 18px;border-radius:var(--radius);border-left:3px solid}
+.math-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px}
+.math-body{font-family:ui-monospace,'Courier New',monospace;font-size:12.5px;line-height:2.1;white-space:pre;overflow-x:auto}
+.math-precalc{border-color:var(--blue);background:var(--blue-light)}
+.math-precalc .math-label{color:var(--blue-dark)}
+.math-calc{border-color:var(--purple);background:var(--purple-light)}
+.math-calc .math-label{color:var(--purple-dark)}
+.math-linalg{border-color:#6366f1;background:#eef2ff}
+.math-linalg .math-label{color:#4338ca}
+
+/* ── Metrics ── */
+.metrics-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.metric{background:var(--bg2);border-radius:var(--radius-sm);padding:11px 14px;border:1px solid var(--border)}
+.metric-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.metric-val{font-size:20px;font-weight:600;font-family:ui-monospace,monospace}
+
+/* ── Controls ── */
+.controls{margin-bottom:14px}
+.preset-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.preset-btn{font-size:12px;padding:5px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font-family:inherit;transition:all .12s}
+.preset-btn:hover{background:var(--bg3);border-color:var(--text3)}
+.gain-row{display:flex;align-items:center;gap:12px;margin:8px 0}
+.gain-row label{font-size:13px;font-weight:600;font-family:ui-monospace,monospace;min-width:28px}
+.gain-row input[type=range]{flex:1;height:4px;cursor:pointer}
+.gain-val{font-size:13px;font-family:ui-monospace,monospace;min-width:40px;text-align:right;color:var(--text2)}
+.insight-box{margin-top:14px;padding:11px 14px;font-size:13px;color:var(--text2);border-left:3px solid var(--border);line-height:1.7}
+
+/* ── Tables ── */
+.data-table{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0}
+.data-table th{text-align:left;padding:9px 12px;font-weight:600;border-bottom:2px solid var(--border);font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.data-table td{padding:9px 12px;border-bottom:1px solid var(--border);line-height:1.6}
+.data-table tr:last-child td{border-bottom:none}
+
+/* ── Code blocks ── */
+.code-block{background:#0f172a;border-radius:var(--radius);padding:18px;overflow-x:auto;margin:12px 0;position:relative}
+.code-block pre{font-family:ui-monospace,'Courier New',monospace;font-size:12.5px;line-height:1.9;color:#e2e8f0;white-space:pre}
+.code-block .c{color:#64748b}
+.code-block .k{color:#7dd3fc}
+.code-block .s{color:#86efac}
+.code-block .n{color:#fcd34d}
+.copy-btn{position:absolute;top:10px;right:12px;font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid #334155;background:#1e293b;color:#94a3b8;cursor:pointer;font-family:inherit}
+.copy-btn:hover{background:#334155;color:#e2e8f0}
+.code-lang{position:absolute;top:10px;left:14px;font-size:10px;color:#475569;font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+
+/* ── Info callout ── */
+.callout{padding:14px 16px;border-radius:var(--radius);border-left:3px solid;margin:14px 0;font-size:13px;line-height:1.8}
+.callout-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.callout-orange{border-color:var(--orange);background:#fff7ed}
+.callout-orange .callout-title{color:#c2410c}
+.callout-purple{border-color:var(--purple);background:var(--purple-light)}
+.callout-purple .callout-title{color:var(--purple-dark)}
+.callout-green{border-color:var(--green);background:var(--green-light)}
+.callout-green .callout-title{color:var(--green-dark)}
+.callout-amber{border-color:var(--amber);background:var(--amber-light)}
+.callout-amber .callout-title{color:var(--amber-dark)}
+
+/* ── Two-col ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+
+/* ── Legend ── */
+.legend{display:flex;gap:16px;margin-bottom:8px;font-size:12px;color:var(--text2);flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px}
+.legend-swatch{width:12px;height:12px;border-radius:2px;flex-shrink:0}
+.legend-line{width:20px;height:3px;border-radius:1px;flex-shrink:0}
+
+/* ── Chart wrapper ── */
+.chart-wrap{position:relative;width:100%;height:280px;margin-top:6px}
+
+/* ── Footer ── */
+.site-footer{background:var(--bg3);border-top:1px solid var(--border);padding:20px 32px;font-size:12px;color:var(--text3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:40px}
+.footer-links{display:flex;gap:16px}
+.footer-links a{color:var(--text3);text-decoration:none}
+.footer-links a:hover{color:var(--text)}
+
+@media(max-width:600px){
+  .card-grid,.term-grid,.two-col{grid-template-columns:1fr}
+  .metrics-row{grid-template-columns:1fr 1fr}
+  .container{padding:24px 16px}
+  .site-header{padding:16px}
+  .sticky-nav{padding:0 16px}
+}
+
+/* Command v2 / v3 switch */
+.cmd-switch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 22px;font-size:13px}
+.cmd-switch strong{margin-right:4px}
+.cmd-btn{font-size:12.5px;padding:6px 14px;border-radius:20px;border:1px solid #e5e7eb;background:#fff;color:#374151;cursor:pointer;font-family:inherit}
+.cmd-btn[aria-pressed="true"]{background:#0f172a;color:#fff;border-color:#0f172a}
+body[data-cmd="v2"] .v3-only{display:none}
+body[data-cmd="v3"] .v2-only{display:none}
+.v3-note{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:10px 14px;font-size:12.5px;line-height:1.7;color:#4c1d95;margin:8px 0}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body data-cmd="v2">
+<style>.hublink{display:block;position:sticky;top:0;z-index:300;box-sizing:border-box;height:30px;padding:6px 16px;line-height:18px;font:13px/18px system-ui,sans-serif;background:#0f172a;color:#fff;text-decoration:none}@media print{.hublink{display:none}}</style>
+<a class="hublink" href="../index.html">← All training guides</a>
+
+<header class="page-head" style="max-width:920px">
+  <p class="sub">Dover Shockwave Robotics · Training demo</p>
+  <h1>PID control</h1>
+</header>
+
+<nav class="sticky-nav" id="main-nav">
+  <a href="#s1" class="active">① Overview</a>
+  <a href="#s2">② P · I · D</a>
+  <a href="#s3">③ Simulator</a>
+  <a href="#s4">④ Swerve Drive</a>
+  <a href="#s5">⑤ Arm Control</a>
+  <a href="#s6">⑥ Vision Swerve</a>
+</nav>
+
+<main class="container">
+  <div class="callout callout-amber">
+    <div class="callout-title">Command v2 or Command v3?</div>
+    <div class="cmd-switch" role="group" aria-label="Command-based version" style="margin:6px 0">
+      <button class="cmd-btn" data-cmd="v2" aria-pressed="true" onclick="setCmd('v2')">Command v2 (WPILib 2024–2026)</button>
+      <button class="cmd-btn" data-cmd="v3" aria-pressed="false" onclick="setCmd('v3')">Command v3 (WPILib 2027 alpha-8)</button>
+    </div>
+    The PID math is the same in both. Only the code around it changes (<code>Subsystem</code> → <code>Mechanism</code>, imports move to <code>org.wpilib</code>, and a command is a loop with <code>coroutine.yield()</code>). The v3 code compiles against the alpha-8 jars but has <strong>not</strong> been run on a robot, and vendor-library calls are not checked against 2027 builds. A project uses v2 <em>or</em> v3, not both. Full list of changes: <a href="snippets.html">Code Snippets</a>.
+  </div>
+
+
+<!-- ══════════════════════════════════════════════
+     SECTION 1 — OVERVIEW
+═══════════════════════════════════════════════ -->
+<section class="section" id="s1">
+  <h2>What is PID Control?</h2>
+  <p class="section-intro">PID stands for <strong>Proportional · Integral · Derivative</strong> — three math ingredients that tell a motor exactly how hard to push to reach a target and stay there, automatically, in real time.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label">Cruise Control Analogy</div>
+      Set to 60 mph. Going uphill? Speed drops — the gap between 60 and actual speed is the <em>error</em>. Engine pushes harder. Hit a downhill? Error goes negative — engine eases off. It never stops checking and adjusting. That's a PID loop.
+    </div>
+    <div class="card">
+      <div class="card-label">Thermostat Analogy</div>
+      Set 72°F. Room is 68°F — error = +4°. Furnace fires. As temp rises, error shrinks, furnace backs off. A cold drafty window adds a constant disturbance — the system keeps compensating automatically.
+    </div>
+  </div>
+
+  <!-- Feedback loop diagram -->
+  <svg viewBox="0 0 700 165" xmlns="http://www.w3.org/2000/svg" style="width:100%;margin:20px 0">
+    <defs>
+      <marker id="ah" markerWidth="7" markerHeight="5" refX="5.5" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#94a3b8"/></marker>
+      <marker id="aherr" markerWidth="7" markerHeight="5" refX="5.5" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#ef4444"/></marker>
+      <marker id="ahblue" markerWidth="7" markerHeight="5" refX="5.5" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#3b82f6"/></marker>
+    </defs>
+    <!-- Setpoint -->
+    <rect x="4" y="48" width="88" height="38" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="48" y="72" text-anchor="middle" font-size="12" fill="#1d4ed8" font-family="system-ui,sans-serif" font-weight="500">Setpoint</text>
+    <line x1="92" y1="67" x2="132" y2="67" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ah)"/>
+    <!-- Summing junction -->
+    <circle cx="152" cy="67" r="18" fill="white" stroke="#64748b" stroke-width="1.5"/>
+    <text x="143" y="63" font-size="14" fill="#10b981" font-family="monospace">+</text>
+    <text x="143" y="76" font-size="14" fill="#ef4444" font-family="monospace">−</text>
+    <!-- Error -->
+    <text x="178" y="60" font-size="10" fill="#ef4444" font-family="system-ui">error e(t)</text>
+    <line x1="170" y1="67" x2="210" y2="67" stroke="#ef4444" stroke-width="1.5" marker-end="url(#aherr)"/>
+    <!-- PID Controller -->
+    <rect x="210" y="44" width="156" height="46" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="288" y="64" text-anchor="middle" font-size="13" fill="#1e40af" font-weight="600" font-family="system-ui">PID Controller</text>
+    <text x="288" y="80" text-anchor="middle" font-size="10.5" fill="#3b82f6" font-family="monospace">Kp·e + Ki·∫e + Kd·ė</text>
+    <line x1="366" y1="67" x2="404" y2="67" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#ahblue)"/>
+    <text x="370" y="60" font-size="10" fill="#3b82f6" font-family="system-ui">u(t)</text>
+    <!-- System/Plant -->
+    <rect x="404" y="44" width="118" height="46" rx="7" fill="#f0fdf4" stroke="#10b981" stroke-width="2"/>
+    <text x="463" y="64" text-anchor="middle" font-size="13" fill="#065f46" font-weight="600" font-family="system-ui">System / Plant</text>
+    <text x="463" y="80" text-anchor="middle" font-size="10" fill="#10b981" font-family="system-ui">motor · arm · robot</text>
+    <line x1="522" y1="67" x2="568" y2="67" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ah)"/>
+    <!-- Output -->
+    <rect x="568" y="48" width="82" height="38" rx="7" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+    <text x="609" y="71" text-anchor="middle" font-size="12" fill="#7c3aed" font-family="system-ui">Output y(t)</text>
+    <!-- Feedback path -->
+    <line x1="609" y1="86" x2="609" y2="130" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="609" y1="130" x2="152" y2="130" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="152" y1="130" x2="152" y2="85" stroke="#64748b" stroke-width="1.5" marker-end="url(#ah)"/>
+    <!-- Sensor label -->
+    <rect x="340" y="116" width="120" height="27" rx="5" fill="#fefce8" stroke="#ca8a04" stroke-width="1"/>
+    <text x="400" y="134" text-anchor="middle" font-size="11" fill="#92400e" font-family="system-ui">Sensor / Encoder ↺</text>
+  </svg>
+
+  <div class="metrics-row">
+    <div class="metric">
+      <div class="metric-label">Setpoint / Reference</div>
+      <div style="font-size:13px;line-height:1.6;margin-top:4px">Where you <em>want</em> the system to be. 90° arm angle, 10 ft/s wheel speed, facing North.</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Error e(t)</div>
+      <div style="font-size:13px;line-height:1.6;margin-top:4px"><code>e = setpoint − measurement</code>. Positive if below target, negative if above. Zero means perfect.</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Control Output u(t)</div>
+      <div style="font-size:13px;line-height:1.6;margin-top:4px">What goes to the motor — a voltage, duty cycle %, or speed command. PID computes this <em>every 20ms</em> in FRC.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 2 — P · I · D
+═══════════════════════════════════════════════ -->
+<section class="section" id="s2">
+  <h2>P · I · D — The Three Terms</h2>
+  <p class="section-intro">Each term "looks" at the error in a different time direction. <strong>P sees the present</strong>, <strong>I remembers the past</strong>, <strong>D anticipates the future.</strong></p>
+
+  <div class="term-grid">
+    <div class="term-card term-p">
+      <div class="term-letter">P</div>
+      <div class="term-name">Proportional</div>
+      <div class="term-body">Reacts to current error. Bigger error → bigger push. Pure multiplication — if you're 10° off, push 10× harder than when you're 1° off.<br><br>Think: how hard you steer based on how far off-center you are <em>right now</em>.</div>
+    </div>
+    <div class="term-card term-i">
+      <div class="term-letter">I</div>
+      <div class="term-name">Integral</div>
+      <div class="term-body">Fixes persistent offset. Adds up all past errors — if you're slightly off for a long time, the I term grows until it forces correction.<br><br>Think: a grudge — it accumulates every moment you've been off target.</div>
+    </div>
+    <div class="term-card term-d">
+      <div class="term-letter">D</div>
+      <div class="term-name">Derivative</div>
+      <div class="term-body">Anticipates and damps. Measures how fast error is changing. If error is shrinking fast (approaching setpoint), D pumps the brakes before you overshoot.<br><br>Think: a shock absorber — resists rapid change.</div>
+    </div>
+  </div>
+
+  <h3>Math — Pick Your Level</h3>
+
+  <div class="math-block math-precalc">
+    <div class="math-label" style="color:#1d4ed8">📐 Pre-Calc — Everything is arithmetic</div>
+    <div class="math-body"><span style="color:#64748b">// Runs every loop cycle (every 20ms in FRC):</span>
+error      = setpoint − sensor_reading
+<span style="color:#3b82f6">P_term</span>  = Kp × error                      <span style="color:#64748b">← multiply by a constant</span>
+<span style="color:#f59e0b">I_term</span>  = I_term + (Ki × error × dt)      <span style="color:#64748b">← running sum</span>
+<span style="color:#14b8a6">D_term</span>  = Kd × (error − prev_error) / dt   <span style="color:#64748b">← rate of change</span>
+
+output     = <span style="color:#3b82f6">P_term</span> + <span style="color:#f59e0b">I_term</span> + <span style="color:#14b8a6">D_term</span>
+prev_error = error                           <span style="color:#64748b">← save for next cycle</span></div>
+  </div>
+
+  <div class="math-block math-calc">
+    <div class="math-label" style="color:#6d28d9">∫  AP Calculus — Continuous-time notation</div>
+    <div class="math-body">u(t) = <span style="color:#3b82f6">Kp · e(t)</span>  +  <span style="color:#f59e0b">Ki · ∫₀ᵗ e(τ) dτ</span>  +  <span style="color:#14b8a6">Kd · de(t)/dt</span>
+
+where:  e(t) = setpoint − y(t)        <span style="color:#64748b">← error at time t</span>
+   ∫₀ᵗ e dτ  = area under error curve  <span style="color:#64748b">← integral = accumulated error</span>
+      de/dt  = instantaneous slope     <span style="color:#64748b">← derivative = rate of change</span>
+
+<span style="color:#64748b">// I_term grows when error doesn't go away (area under error curve)</span>
+<span style="color:#64748b">// D_term is large when error slope is steep (fast approaching setpoint)</span></div>
+  </div>
+
+  <div class="math-block math-linalg">
+    <div class="math-label" style="color:#4338ca">𝕄 Linear Algebra — State-space representation</div>
+    <div class="math-body"><span style="color:#64748b">// Represent the full system as a vector of states</span>
+x = [position, velocity]ᵀ              <span style="color:#64748b">← state vector</span>
+ẋ = <span style="color:#6366f1">A</span>x + <span style="color:#6366f1">B</span>u    y = <span style="color:#6366f1">C</span>x              <span style="color:#64748b">← continuous state-space</span>
+
+<span style="color:#64748b">// PID becomes full-state feedback:</span>
+u = −<span style="color:#6366f1">K</span>x + r                           <span style="color:#64748b">← K is gain matrix, r is setpoint</span>
+
+<span style="color:#64748b">// This unlocks: LQR (optimal gains), Kalman filtering, MPC</span>
+<span style="color:#64748b">// WPILib's LinearSystemLoop wraps this for FRC use</span></div>
+  </div>
+
+  <h3>Tuning Effects</h3>
+  <table class="data-table">
+    <thead><tr><th>Gain</th><th>Too Low →</th><th>Too High →</th></tr></thead>
+    <tbody>
+      <tr><td><strong style="color:var(--blue)">Kp</strong></td><td>Slow to reach target, large steady-state error</td><td>Oscillates / bounces around setpoint</td></tr>
+      <tr><td><strong style="color:var(--amber)">Ki</strong></td><td>Persistent small offset P alone can't fix</td><td>Integral windup — growing oscillation over time</td></tr>
+      <tr><td><strong style="color:var(--teal)">Kd</strong></td><td>Overshoot on approach, slow settling</td><td>Jerky/twitchy motion, amplifies sensor noise</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 3 — SIMULATOR
+═══════════════════════════════════════════════ -->
+<section class="section" id="s3">
+  <h2>Interactive Simulator</h2>
+  <p class="section-intro">A motor drives a rotating mechanism from 0 to a target position (1.0). Adjust Kp, Ki, Kd and watch the response evolve in real time. Use the presets to see each term's effect.</p>
+
+  <div class="controls">
+    <div class="preset-row">
+      <button class="preset-btn" onclick="setPreset(5,0,0)">Just P (no I, D)</button>
+      <button class="preset-btn" onclick="setPreset(5,1.2,0)">P + I windup</button>
+      <button class="preset-btn" onclick="setPreset(5,0,1.5)">P + D (damped)</button>
+      <button class="preset-btn" onclick="setPreset(4,.5,1.0)">✓ Well Tuned</button>
+      <button class="preset-btn" onclick="setPreset(18,0,0)">Too Much P</button>
+      <button class="preset-btn" onclick="setPreset(1,0,0)">Too Little P</button>
+    </div>
+    <div class="gain-row">
+      <label style="color:var(--blue)">Kp</label>
+      <input type="range" min="0" max="20" step=".5" value="5" id="kp" oninput="update()">
+      <span class="gain-val" id="kp-v">5.0</span>
+    </div>
+    <div class="gain-row">
+      <label style="color:var(--amber)">Ki</label>
+      <input type="range" min="0" max="5" step=".1" value="0" id="ki" oninput="update()">
+      <span class="gain-val" id="ki-v">0.0</span>
+    </div>
+    <div class="gain-row">
+      <label style="color:var(--teal)">Kd</label>
+      <input type="range" min="0" max="5" step=".1" value="0" id="kd" oninput="update()">
+      <span class="gain-val" id="kd-v">0.0</span>
+    </div>
+  </div>
+
+  <div class="metrics-row">
+    <div class="metric"><div class="metric-label">Final Position</div><div class="metric-val" id="m-fin">—</div></div>
+    <div class="metric"><div class="metric-label">Overshoot</div><div class="metric-val" id="m-ovr">—</div></div>
+    <div class="metric"><div class="metric-label">Settle Time</div><div class="metric-val" id="m-set">—</div></div>
+  </div>
+
+  <div class="legend">
+    <span class="legend-item"><span class="legend-swatch" style="background:#6366f1"></span>Actual position</span>
+    <span class="legend-item"><span class="legend-line" style="background:#10b981"></span>Setpoint (target = 1.0)</span>
+    <span class="legend-item"><span class="legend-line" style="background:#3b82f6"></span>P term</span>
+    <span class="legend-item"><span class="legend-line" style="background:#f59e0b"></span>I term</span>
+    <span class="legend-item"><span class="legend-line" style="background:#14b8a6"></span>D term</span>
+  </div>
+  <div class="chart-wrap"><canvas id="simChart"></canvas></div>
+  <div class="insight-box" id="sim-insight"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 4 — SWERVE DRIVE
+═══════════════════════════════════════════════ -->
+<section class="section" id="s4">
+  <span class="frc-badge">⚙ FRC Application 1</span>
+  <h2>Swerve Drive Train</h2>
+  <p class="section-intro">A swerve drivetrain has 4 independent modules, each with two motors. PID runs on both motors of all four modules simultaneously — <strong>8 PID loops every 20ms.</strong></p>
+
+  <svg viewBox="0 0 660 165" xmlns="http://www.w3.org/2000/svg" style="width:100%;margin:14px 0">
+    <defs><marker id="ah2" markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto"><polygon points="0 0,6 2.5,0 5" fill="#94a3b8"/></marker></defs>
+    <rect x="10" y="22" width="156" height="122" rx="10" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6,3"/>
+    <text x="88" y="92" text-anchor="middle" font-size="11" fill="#94a3b8" font-family="system-ui">Robot Chassis</text>
+    <rect x="18" y="30" width="46" height="44" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="41" y="50" text-anchor="middle" font-size="10" fill="#1d4ed8" font-weight="600" font-family="system-ui">FL</text>
+    <text x="41" y="64" text-anchor="middle" font-size="9" fill="#3b82f6" font-family="system-ui">module</text>
+    <rect x="102" y="30" width="46" height="44" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="125" y="50" text-anchor="middle" font-size="10" fill="#1d4ed8" font-weight="600" font-family="system-ui">FR</text>
+    <text x="125" y="64" text-anchor="middle" font-size="9" fill="#3b82f6" font-family="system-ui">module</text>
+    <rect x="18" y="100" width="46" height="38" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2"/>
+    <text x="41" y="123" text-anchor="middle" font-size="9" fill="#3b82f6" font-family="system-ui">BL</text>
+    <rect x="102" y="100" width="46" height="38" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2"/>
+    <text x="125" y="123" text-anchor="middle" font-size="9" fill="#3b82f6" font-family="system-ui">BR</text>
+    <text x="88" y="16" text-anchor="middle" font-size="10" fill="#3b82f6" font-family="system-ui">each module = 2 PID loops</text>
+    <rect x="218" y="16" width="136" height="44" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="286" y="36" text-anchor="middle" font-size="11" fill="#92400e" font-weight="600" font-family="system-ui">Steer PID (×4)</text>
+    <text x="286" y="52" text-anchor="middle" font-size="9" fill="#b45309" font-family="monospace">setpoint: target module angle</text>
+    <rect x="218" y="76" width="136" height="44" rx="6" fill="#f0fdf4" stroke="#10b981" stroke-width="1.5"/>
+    <text x="286" y="96" text-anchor="middle" font-size="11" fill="#065f46" font-weight="600" font-family="system-ui">Drive PID (×4)</text>
+    <text x="286" y="112" text-anchor="middle" font-size="9" fill="#10b981" font-family="monospace">setpoint: target velocity (m/s)</text>
+    <rect x="412" y="16" width="124" height="44" rx="6" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.2"/>
+    <text x="474" y="36" text-anchor="middle" font-size="11" fill="#6d28d9" font-weight="600" font-family="system-ui">CANCoder</text>
+    <text x="474" y="52" text-anchor="middle" font-size="9" fill="#8b5cf6" font-family="system-ui">absolute angle 0–360°</text>
+    <rect x="412" y="76" width="124" height="44" rx="6" fill="#f0fdf4" stroke="#10b981" stroke-width="1.2"/>
+    <text x="474" y="96" text-anchor="middle" font-size="11" fill="#065f46" font-weight="600" font-family="system-ui">Drive Encoder</text>
+    <text x="474" y="112" text-anchor="middle" font-size="9" fill="#10b981" font-family="system-ui">velocity (m/s)</text>
+    <rect x="412" y="132" width="124" height="28" rx="5" fill="#fef9c3" stroke="#d97706" stroke-width="1"/>
+    <text x="474" y="150" text-anchor="middle" font-size="10" fill="#92400e" font-family="system-ui">Gyro (Pigeon2 / NavX)</text>
+    <line x1="166" y1="62" x2="213" y2="38" stroke="#f59e0b" stroke-width="1.2" marker-end="url(#ah2)"/>
+    <line x1="166" y1="62" x2="213" y2="98" stroke="#10b981" stroke-width="1.2" marker-end="url(#ah2)"/>
+    <line x1="354" y1="38" x2="407" y2="38" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ah2)"/>
+    <line x1="354" y1="98" x2="407" y2="98" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ah2)"/>
+  </svg>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-label" style="color:var(--amber-dark)">Steer (Angle) PID</div>
+      <strong>Goal:</strong> Rotate each module to the exact desired direction.<br>
+      <strong>Setpoint:</strong> Desired wheel heading (degrees)<br>
+      <strong>Measurement:</strong> CANCoder absolute position<br><br>
+      <strong>Key trick:</strong> Use <em>continuous input</em> — wrap the error so 359° → 1° is only +2°, not −358°.<br>
+      <code>pid.enableContinuousInput(-180, 180)</code>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--green-dark)">Drive (Velocity) PID</div>
+      <strong>Goal:</strong> Spin wheel at target speed in m/s.<br>
+      <strong>Setpoint:</strong> Desired velocity from kinematics<br>
+      <strong>Measurement:</strong> Encoder velocity<br><br>
+      <strong>Key trick:</strong> Add <em>feedforward</em> — <code>kF × setpoint</code> — so you start near the right output. Without FF, Ki winds up slowly and response is sluggish.
+    </div>
+  </div>
+
+  <div class="callout callout-orange v2-only">
+    <div class="callout-title">WPILib / CTRE — Java Code</div>
+    <div class="code-block">
+      <span class="code-lang">Java</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      <pre><span class="c">// SwerveModule.java — runs every 20ms in periodic()</span>
+
+<span class="c">// ── STEER LOOP ─────────────────────────────────────────────</span>
+double steerError = targetAngleDeg - canCoder.getAbsolutePosition().getValueAsDouble();
+steerError = MathUtil.inputModulus(steerError, -180, 180); <span class="c">// wrap ±180!</span>
+double steerOutput = steerPID.calculate(0, steerError);
+steerMotor.set(steerOutput);
+
+<span class="c">// ── DRIVE LOOP ─────────────────────────────────────────────</span>
+double measuredVel = driveEncoder.getVelocity();          <span class="c">// m/s</span>
+double driveFF     = kF * targetVelocity;                 <span class="c">// feedforward</span>
+double driveFB     = drivePID.calculate(measuredVel, targetVelocity);
+driveMotor.setVoltage(driveFF + driveFB);
+
+<span class="c">// Starting gains (Falcon500 / Kraken x60):</span>
+<span class="c">// Steer: Kp=0.5   Ki=0     Kd=0.02   (tune in Phoenix Tuner X)</span>
+<span class="c">// Drive: Kp=0.05  Ki=0     Kd=0       kF = 12V ÷ max_free_speed_rps</span></pre>
+    </div>
+  </div>
+
+  <div class="callout callout-orange v3-only">
+    <div class="callout-title">WPILib / CTRE — Java Code · Command v3</div>
+    <div class="code-block">
+      <span class="code-lang">Java</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      <pre><span class="c">// SwerveModule.java — setDesiredVelocity() is called every 20ms by the drivetrain&#x27;s command</span>
+
+<span class="c">// ── STEER LOOP ─────────────────────────────────────────────</span>
+double steerError = targetAngleDeg - canCoder.getAbsolutePosition().getValueAsDouble();
+steerError = MathUtil.inputModulus(steerError, -180, 180); <span class="c">// wrap ±180!</span>
+double steerOutput = steerPID.calculate(0, steerError);
+steerMotor.set(steerOutput);
+
+<span class="c">// ── DRIVE LOOP ─────────────────────────────────────────────</span>
+double measuredVel = driveEncoder.getVelocity();          <span class="c">// m/s</span>
+double driveFF     = kF * targetVelocity;                 <span class="c">// feedforward</span>
+double driveFB     = drivePID.calculate(measuredVel, targetVelocity);
+driveMotor.setVoltage(driveFF + driveFB);
+
+<span class="c">// Starting gains (Falcon500 / Kraken x60):</span>
+<span class="c">// Steer: Kp=0.5   Ki=0     Kd=0.02   (tune in Phoenix Tuner X)</span>
+<span class="c">// Drive: Kp=0.05  Ki=0     Kd=0       kF = 12V ÷ max_free_speed_rps</span></pre>
+    </div>
+    <div class="v3-note">Same math as v2. Only the context changes: a v3 drivetrain <code>Mechanism</code> runs a command that calls the module every loop. <code>MathUtil.inputModulus</code> is in alpha-8 (<code>org.wpilib.math.util.MathUtil</code>); the CANcoder and motor calls are not checked against 2027 vendor libraries.</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 5 — ARM CONTROL
+═══════════════════════════════════════════════ -->
+<section class="section" id="s5">
+  <span class="frc-badge">⚙ FRC Application 2</span>
+  <h2>Arm Control — Horizontal → Vertical</h2>
+  <p class="section-intro">An FRC arm must hold its angle precisely against gravity. A bare PID loop will drift — the fix is a <em>cosine feedforward</em> that proactively counteracts gravity, leaving PID to correct only small residual errors.</p>
+
+  <svg viewBox="0 0 520 162" xmlns="http://www.w3.org/2000/svg" style="width:100%;margin:14px 0">
+    <defs><marker id="gah" markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto"><polygon points="0 0,6 2.5,0 5" fill="#ef4444"/></marker></defs>
+    <circle cx="90" cy="120" r="10" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="40" y1="130" x2="170" y2="130" stroke="#94a3b8" stroke-width="1"/>
+    <!-- 0° horizontal arm -->
+    <line x1="90" y1="120" x2="210" y2="120" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+    <text x="216" y="116" font-size="11" fill="#94a3b8" font-family="system-ui" font-weight="500">0° — FF = kG · cos(0°) = kG (max)</text>
+    <!-- 45° arm -->
+    <line x1="90" y1="120" x2="162" y2="48" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+    <text x="168" y="44" font-size="11" fill="#d97706" font-family="system-ui" font-weight="500">45° — FF = kG · cos(45°) = 0.71·kG</text>
+    <!-- 90° arm -->
+    <line x1="90" y1="120" x2="90" y2="14" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-dasharray="7,4"/>
+    <text x="96" y="12" font-size="11" fill="#10b981" font-family="system-ui" font-weight="500">90° — FF = kG · cos(90°) = 0</text>
+    <!-- Gravity arrow -->
+    <line x1="206" y1="120" x2="206" y2="148" stroke="#ef4444" stroke-width="1.8" marker-end="url(#gah)"/>
+    <text x="212" y="142" font-size="10" fill="#ef4444" font-family="system-ui">gravity</text>
+  </svg>
+
+  <div class="callout callout-amber">
+    <div class="callout-title">Why Feedforward? The Gravity Problem</div>
+    At <strong>0° (horizontal)</strong>, gravity pulls the arm down with full force — the motor fights it constantly. At <strong>90° (vertical)</strong>, gravity acts along the arm, so torque load is near zero. A pure PID loop must build up a different amount of I-term at every angle — making the arm sluggish and drifty. The cosine feedforward gives the motor a head start:<br><br>
+    <code>total_output = kG · cos(θ) + PID(targetAngle − currentAngle)</code><br><br>
+    The FF proactively handles gravity; PID trims the small remaining error. Much faster, much smoother.
+  </div>
+
+  <div class="callout callout-orange v2-only">
+    <div class="callout-title">WPILib Java — ArmFeedforward + ProfiledPIDController</div>
+    <div class="code-block">
+      <span class="code-lang">Java</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      <pre><span class="c">// ArmSubsystem.java</span>
+ArmFeedforward ff = new ArmFeedforward(
+    kS,   <span class="c">// static friction (V) — overcome stiction</span>
+    kG,   <span class="c">// gravity gain (V) — tune first, arm should hold horizontal</span>
+    kV    <span class="c">// velocity gain — usually 0 for slow arms</span>
+);
+
+ProfiledPIDController pid = new ProfiledPIDController(
+    kP, kI, kD,   <span class="c">// kP in volts per radian: the PID output is volts</span>
+    new TrapezoidProfile.Constraints(
+        maxVelRadPerSec,      <span class="c">// limit max speed</span>
+        maxAccelRadPerSecSq   <span class="c">// limit acceleration — prevents lurching</span>
+    ));
+
+<span class="c">// In periodic() — runs every 20ms:</span>
+double currentAngle = encoder.getPosition();   <span class="c">// radians</span>
+double ffOutput     = ff.calculate(currentAngle, 0);
+double pidOutput    = pid.calculate(currentAngle, targetAngle);
+double output       = MathUtil.clamp(ffOutput + pidOutput, -9.0, 9.0);  <span class="c">// volts</span>
+armMotor.setVoltage(output);
+
+<span class="c">// Tuning order:</span>
+<span class="c">// 1. kG first — arm should hold horizontal with zero error</span>
+<span class="c">// 2. Kp — arm reaches setpoint without oscillating</span>
+<span class="c">// 3. Kd — reduce overshoot between positions</span>
+<span class="c">// 4. TrapezoidProfile constraints — smooth motion</span>
+<span class="c">// 5. Small Ki last — only if persistent offset remains</span>
+<span class="c">// Starting: kG=0.3–0.6V, Kp=1.0–3.0, Ki=0, Kd=0.05–0.2</span></pre>
+    </div>
+  </div>
+
+  <div class="callout callout-orange v3-only">
+    <div class="callout-title">WPILib Java — ArmFeedforward + ProfiledPIDController · Command v3</div>
+    <div class="code-block">
+      <span class="code-lang">Java · Arm.java</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      <pre>import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.math.controller.ArmFeedforward;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+
+public class Arm implements Mechanism {
+    <span class="c">// armMotor and encoder = your vendor&#x27;s motor and absolute encoder</span>
+
+    <span class="c">// ── Feedforward (characterize the arm physically) ─────────</span>
+    <span class="c">// kS = static friction (V), kG = gravity (V), kV = velocity gain</span>
+    private final ArmFeedforward ff = new ArmFeedforward(0.05, 0.45, 0.0);
+
+    <span class="c">// ── ProfiledPIDController — limits speed AND acceleration ─</span>
+    private final ProfiledPIDController pid = new ProfiledPIDController(
+        kP, kI, kD,   <span class="c">// kP in volts per radian: the PID output is volts</span>
+        new TrapezoidProfile.Constraints(
+            Math.PI,       <span class="c">// max velocity: π rad/s (~180°/s)</span>
+            Math.PI * 2    <span class="c">// max acceleration: 2π rad/s²</span>
+        )
+    );
+
+    private boolean needsReset = true;
+
+    public Arm() {
+        pid.setTolerance(0.05);                  <span class="c">// ~3°</span>
+        pid.setIntegratorRange(-0.15, 0.15);
+        setDefaultCommand(holdCommand());
+    }
+
+    <span class="c">// ── One pass of the control loop (every 20ms) ─────────────</span>
+    private void runControl() {
+        double currentAngle = encoder.getPosition(); <span class="c">// radians</span>
+
+        if (needsReset) {                            <span class="c">// start the plan from where the arm really is</span>
+            pid.reset(currentAngle);
+            pid.setGoal(currentAngle);
+            needsReset = false;
+        }
+
+        double ffOutput  = ff.calculate(currentAngle, 0);
+        double pidOutput = pid.calculate(currentAngle);  <span class="c">// the goal was set with setGoal()</span>
+
+        double output = Math.clamp(ffOutput + pidOutput, -9.0, 9.0);  <span class="c">// volts</span>
+        armMotor.setVoltage(output);
+    }
+
+    <span class="c">// Default command: keep holding the last goal against gravity</span>
+    private Command holdCommand() {
+        return runRepeatedly(this::runControl)
+            .withPriority(Command.LOWEST_PRIORITY)
+            .named(&quot;Hold Arm&quot;);
+    }
+
+    <span class="c">// A command that ends when the arm reaches the target</span>
+    public Command moveTo(double targetRadians) {
+        return run(coroutine -&gt; {
+            pid.reset(encoder.getPosition());
+            pid.setGoal(targetRadians);
+            needsReset = false;
+            while (!pid.atGoal()) {
+                runControl();
+                coroutine.yield();
+            }
+        }).named(&quot;Move Arm To &quot; + targetRadians + &quot; rad&quot;);
+    }
+
+    <span class="c">// ── Tuning sequence ────────────────────────────────────────</span>
+    <span class="c">// 1. Set kP=kI=kD=0. Increase kG until arm holds horizontal.</span>
+    <span class="c">// 2. Increase kP until arm moves to target without oscillating.</span>
+    <span class="c">// 3. Add kD to reduce overshoot between setpoints.</span>
+    <span class="c">// 4. Adjust TrapezoidProfile constraints (start conservative).</span>
+    <span class="c">// 5. Add tiny kI only if a persistent offset remains.</span>
+}
+<span class="c">// Starting: kG=0.3–0.6V, Kp=1.0–3.0, Ki=0, Kd=0.05–0.2</span></pre>
+    </div>
+    <div class="v3-note"><code>holdCommand</code> is the default command (holds the last goal against gravity); <code>moveTo</code> is a command that ends when the arm reaches the goal. Compiles on alpha-8, not run on a robot. Pattern follows the verified elevator in the Shockwave curriculum (Lesson 54.3).</div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-label">Tuning Sequence</div>
+      1. Zero all gains. Increase kG until arm holds horizontal statically.<br>
+      2. Increase Kp until arm reaches setpoint without oscillating.<br>
+      3. Add Kd to reduce overshoot on transitions.<br>
+      4. Set TrapezoidProfile constraints to prevent violent lurches.<br>
+      5. Add small Ki only if a persistent offset remains.
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:#dc2626">Common Pitfalls</div>
+      <strong>Integral windup:</strong> Cap with <code>pid.setIntegratorRange(-0.1, 0.1)</code>.<br>
+      <strong>Soft limits:</strong> Clamp angles in code AND use physical hard stops.<br>
+      <strong>Encoder zero:</strong> Use absolute encoder (Through Bore, CANCoder) to survive power cycles — set zero at your reference angle.<br>
+      <strong>Brake mode:</strong> Set motor controller to BRAKE so arm holds when output = 0.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 6 — VISION SWERVE
+═══════════════════════════════════════════════ -->
+<section class="section" id="s6">
+  <span class="frc-badge">⚙ FRC Application 3 — Advanced</span>
+  <h2>Vision-Integrated Swerve (PhotonVision / OpenCV)</h2>
+  <p class="section-intro">Combine swerve odometry with AprilTag camera detection to autonomously aim at and drive to a field target — simultaneously, in real time, while the robot moves.</p>
+
+  <svg viewBox="0 0 700 150" xmlns="http://www.w3.org/2000/svg" style="width:100%;margin:14px 0">
+    <defs><marker id="ah3" markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto"><polygon points="0 0,6 2.5,0 5" fill="#94a3b8"/></marker></defs>
+    <rect x="4" y="52" width="82" height="44" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+    <text x="45" y="72" text-anchor="middle" font-size="11" fill="#334155" font-weight="600" font-family="system-ui">Camera</text>
+    <text x="45" y="86" text-anchor="middle" font-size="9" fill="#64748b" font-family="system-ui">PhotonVision</text>
+    <line x1="86" y1="74" x2="122" y2="74" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ah3)"/>
+    <rect x="122" y="52" width="106" height="44" rx="6" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+    <text x="175" y="72" text-anchor="middle" font-size="11" fill="#6d28d9" font-weight="600" font-family="system-ui">AprilTag</text>
+    <text x="175" y="86" text-anchor="middle" font-size="9" fill="#8b5cf6" font-family="system-ui">yaw · pitch · distance</text>
+    <line x1="228" y1="74" x2="264" y2="74" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ah3)"/>
+    <line x1="274" y1="74" x2="274" y2="34" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="274" y1="74" x2="274" y2="114" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="274" y1="34" x2="310" y2="34" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ah3)"/>
+    <line x1="274" y1="114" x2="310" y2="114" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ah3)"/>
+    <rect x="310" y="14" width="120" height="42" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="370" y="33" text-anchor="middle" font-size="11" fill="#92400e" font-weight="600" font-family="system-ui">Heading PID</text>
+    <text x="370" y="48" text-anchor="middle" font-size="9" fill="#b45309" font-family="system-ui">yaw error → rotation (rad/s)</text>
+    <rect x="310" y="94" width="120" height="42" rx="6" fill="#f0fdf4" stroke="#10b981" stroke-width="1.5"/>
+    <text x="370" y="113" text-anchor="middle" font-size="11" fill="#065f46" font-weight="600" font-family="system-ui">Distance PID</text>
+    <text x="370" y="128" text-anchor="middle" font-size="9" fill="#10b981" font-family="system-ui">dist error → forward (m/s)</text>
+    <line x1="430" y1="35" x2="468" y2="62" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ah3)"/>
+    <line x1="430" y1="115" x2="468" y2="88" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ah3)"/>
+    <rect x="468" y="52" width="118" height="44" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="527" y="72" text-anchor="middle" font-size="11" fill="#1e40af" font-weight="600" font-family="system-ui">ChassisSpeeds</text>
+    <text x="527" y="86" text-anchor="middle" font-size="9" fill="#3b82f6" font-family="system-ui">→ swerve kinematics</text>
+    <line x1="586" y1="74" x2="624" y2="74" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#ah3)"/>
+    <rect x="624" y="54" width="64" height="40" rx="6" fill="#f0f9ff" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="656" y="74" text-anchor="middle" font-size="18" font-family="system-ui">🤖</text>
+    <text x="656" y="88" text-anchor="middle" font-size="9" fill="#3b82f6" font-family="system-ui">Robot</text>
+  </svg>
+
+  <div class="callout callout-purple">
+    <div class="callout-title">How It Works — Step by Step</div>
+    <strong>1. Detect:</strong> Camera sees an AprilTag → PhotonVision returns yaw, pitch, and distance.<br>
+    <strong>2. Aim (Heading PID):</strong> Setpoint = 0° yaw. Error = current yaw. Output = rotation speed (rad/s).<br>
+    <strong>3. Drive (Distance PID):</strong> Setpoint = 1.0m. Error = current distance. Output = forward velocity (m/s).<br>
+    <strong>4. Combine:</strong> Both become one <code>ChassisSpeeds</code> → swerve kinematics converts to 8 motor setpoints.<br>
+    <strong>5. Fallback:</strong> Tag lost? Fall back to wheel odometry to hold last known pose.
+  </div>
+
+  <div class="callout callout-orange v2-only">
+    <div class="callout-title">PhotonVision + WPILib Java</div>
+    <div class="code-block">
+      <span class="code-lang">Java</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      <pre><span class="c">// DriveSubsystem.java — call from Command.execute() each 20ms</span>
+PhotonPipelineResult result = camera.getLatestResult();
+
+if (result.hasTargets()) {
+    PhotonTrackedTarget tag = result.getBestTarget();
+
+    double yawError = tag.getYaw();        <span class="c">// degrees, left/right of center</span>
+    double distance = PhotonUtils.calculateDistanceToTargetMeters(
+        cameraHeightMeters,  targetHeightMeters,
+        cameraPitchRadians,  Units.degreesToRadians(tag.getPitch()));
+
+    <span class="c">// Two independent PIDs — both run every cycle</span>
+    double rotation = -headingPID.calculate(yawError,  0.0); <span class="c">// aim at tag</span>
+    double forward  = -distPID.calculate(distance,     1.0); <span class="c">// stop 1m away</span>
+
+    swerveDrive.drive(new ChassisSpeeds(forward, 0, rotation));
+}
+
+<span class="c">// Starting gains:</span>
+<span class="c">// Heading PID:  Kp=0.035  Ki=0     Kd=0.002   output: rad/s</span>
+<span class="c">// Distance PID: Kp=0.6    Ki=0.05  Kd=0.08    output: m/s</span>
+<span class="c">// Both: .setTolerance(0.5 degrees / 0.05 m) for isAtTarget()</span></pre>
+    </div>
+  </div>
+
+  <div class="callout callout-orange v3-only">
+    <div class="callout-title">PhotonVision + WPILib Java · Command v3</div>
+    <div class="code-block">
+      <span class="code-lang">Java · Drive.java</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      <pre>import org.photonvision.PhotonCamera;
+import org.photonvision.PhotonUtils;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.Units;
+
+public class Drive implements Mechanism {
+    <span class="c">// swerveDrive = your drive code that accepts ChassisVelocities</span>
+
+    <span class="c">// ── Setup ─────────────────────────────────────────────────</span>
+    private final PhotonCamera camera = new PhotonCamera(&quot;Arducam&quot;);
+
+    private final PIDController headingPID = new PIDController(0.035, 0.0, 0.002);
+    private final PIDController distancePID = new PIDController(0.6, 0.05, 0.08);
+
+    static final double TARGET_DISTANCE_M = 1.0;  <span class="c">// desired stop distance</span>
+    static final double CAMERA_HEIGHT_M    = 0.6;
+    static final double TARGET_HEIGHT_M    = 1.45; <span class="c">// speaker AprilTag height</span>
+    static final double CAMERA_PITCH_RAD   = Units.degreesToRadians(30);
+
+    public Drive() {
+        headingPID.setTolerance(0.5);   <span class="c">// degrees</span>
+        distancePID.setTolerance(0.05); <span class="c">// meters</span>
+        distancePID.setIntegratorRange(-0.3, 0.3);
+    }
+
+    <span class="c">// ── One pass of the aiming loop (every 20ms) ──────────────</span>
+    private void aimAtTarget() {
+        var result = camera.getLatestResult();
+
+        if (!result.hasTargets()) {
+            swerveDrive.drive(new ChassisVelocities(0, 0, 0));
+            return;
+        }
+
+        var target = result.getBestTarget();
+
+        <span class="c">// Heading: yaw = 0 means tag is perfectly centered</span>
+        double yawDeg  = target.getYaw();
+        double rotation = -headingPID.calculate(yawDeg, 0.0); <span class="c">// rad/s</span>
+
+        <span class="c">// Distance: use PhotonUtils helper (requires camera calibration)</span>
+        double distM = PhotonUtils.calculateDistanceToTargetMeters(
+            CAMERA_HEIGHT_M, TARGET_HEIGHT_M,
+            CAMERA_PITCH_RAD,
+            Units.degreesToRadians(target.getPitch()));
+        double forward = -distancePID.calculate(distM, TARGET_DISTANCE_M); <span class="c">// m/s</span>
+
+        <span class="c">// Combine into robot-relative ChassisVelocities → swerve</span>
+        swerveDrive.drive(new ChassisVelocities(forward, 0, rotation));
+    }
+
+    private boolean isAimed() {
+        return headingPID.atSetpoint() &amp;&amp; distancePID.atSetpoint();
+    }
+
+    <span class="c">// ── The command: aim until on target, then stop ───────────</span>
+    public Command aimCommand() {
+        return run(coroutine -&gt; {
+            headingPID.reset();
+            distancePID.reset();
+            do {
+                aimAtTarget();
+                coroutine.yield();
+            } while (!isAimed());
+            swerveDrive.drive(new ChassisVelocities(0, 0, 0));
+        }).named(&quot;Aim At Target&quot;);
+    }
+}</pre>
+    </div>
+    <div class="v3-note"><code>aimCommand()</code> replaces <code>execute()</code> + <code>isFinished()</code>. PhotonVision calls are unchanged from v2 and not checked against a 2027 PhotonVision build.</div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-label" style="color:var(--purple-dark)">Latency Compensation</div>
+      Camera frames arrive ~80–120ms late. Use <code>PhotonPoseEstimator</code> with <code>MULTI_TAG_PNP_ON_COPROCESSOR</code> and WPILib's pose estimator:<br><br>
+      <code>swervePoseEstimator.addVisionMeasurement(pose, timestamp);</code><br><br>
+      Pass the <em>capture</em> timestamp, not the receive time. This lets the Kalman filter correct odometry without "teleporting" the robot pose.
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--green-dark)">Raw OpenCV Alternative</div>
+      On Raspberry Pi with raw OpenCV:<br>
+      1. <code>cv2.aruco.detectMarkers()</code> → tag corners<br>
+      2. <code>cv2.solvePnP()</code> → 4×4 pose transform<br>
+      3. Extract X/Z for distance, Y-rotation for yaw<br>
+      4. Publish via NetworkTables<br>
+      5. RoboRIO reads and runs same PID logic<br><br>
+      Same math — only the measurement source changes.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<p class="ai-credit" id="aicredit">Claude, an AI assistant made by Anthropic, researched and collected the information, and drafted this guide, including its text, diagrams and code. Shockwave mentors chose the topics, content and material, structure, format, visual style and interactive features, and review the guide before it is used with students.</p>
+
+<footer class="site-footer">
+  <div>Team 4546 · Dover Shockwave Robotics · Dover, NH</div>
+  <div class="footer-links">
+    <a href="worksheet.html">Tuning Worksheet</a>
+    <a href="exercises.html">Practice Problems</a>
+    <a href="snippets.html">Code Snippets</a>
+  </div>
+</footer>
+
+<script>
+// ── Simulator ──────────────────────────────────────────────
+let simChart;
+
+function runSim(Kp, Ki, Kd) {
+  const dt = 0.02, T = 6, SP = 1.0;
+  let pos = 0, vel = 0, integ = 0, prev = 0;
+  const t = [], p = [], s = [], pt = [], it = [], dt2 = [];
+  for (let tt = 0; tt <= T; tt = +(tt + dt).toFixed(3)) {
+    const e = SP - pos;
+    integ = Math.max(-4, Math.min(4, integ + e * dt));
+    const d = (e - prev) / dt;
+    const pT = Kp * e, iT = Ki * integ, dT = Kd * d;
+    let u = Math.max(-14, Math.min(14, pT + iT + dT));
+    const a = (u - 1.8 * vel) / 1.0;
+    vel += a * dt; pos += vel * dt; prev = e;
+    t.push(+tt.toFixed(2));
+    p.push(+pos.toFixed(4));
+    s.push(SP);
+    pt.push(+pT.toFixed(3));
+    it.push(+iT.toFixed(3));
+    dt2.push(+dT.toFixed(3));
+  }
+  return { t, p, s, pt, it, dt2 };
+}
+
+function getMetrics(p, SP) {
+  const fin = p[p.length - 1];
+  const peak = Math.max(...p);
+  const ovr = peak > SP ? ((peak - SP) / SP * 100) : 0;
+  let stl = 0;
+  for (let i = p.length - 1; i >= 0; i--) {
+    if (Math.abs(p[i] - SP) > 0.05 * SP) { stl = i * 0.02; break; }
+  }
+  return { fin: fin.toFixed(3), ovr: ovr.toFixed(1), stl: stl.toFixed(2) };
+}
+
+function update() {
+  const Kp = +document.getElementById('kp').value;
+  const Ki = +document.getElementById('ki').value;
+  const Kd = +document.getElementById('kd').value;
+  document.getElementById('kp-v').textContent = Kp.toFixed(1);
+  document.getElementById('ki-v').textContent = Ki.toFixed(1);
+  document.getElementById('kd-v').textContent = Kd.toFixed(1);
+
+  const d = runSim(Kp, Ki, Kd);
+  const m = getMetrics(d.p, 1.0);
+  document.getElementById('m-fin').textContent = m.fin;
+  document.getElementById('m-ovr').textContent = m.ovr + '%';
+  document.getElementById('m-set').textContent = m.stl + 's';
+
+  const ins = document.getElementById('sim-insight');
+  if (+m.ovr > 30) ins.textContent = '⚠ Large overshoot (' + m.ovr + '%). Try increasing Kd to add damping, or reduce Kp slightly.';
+  else if (+m.fin < 0.92) ins.textContent = '⚠ Steady-state error — system never fully reaches setpoint. Try adding a small Ki, or increase Kp.';
+  else if (+m.stl > 3) ins.textContent = 'ℹ Slow settling (' + m.stl + 's). Increase Kp to drive toward target faster, then add Kd to stabilize.';
+  else ins.textContent = '✓ Well tuned! Overshoot: ' + m.ovr + '%, Settle time: ' + m.stl + 's.';
+
+  const sk = 2;
+  const lbl = d.t.filter((_, i) => i % sk === 0);
+  const pos2 = d.p.filter((_, i) => i % sk === 0);
+  const sp2 = d.s.filter((_, i) => i % sk === 0);
+  const pt2 = d.pt.filter((_, i) => i % sk === 0);
+  const it2 = d.it.filter((_, i) => i % sk === 0);
+  const dt3 = d.dt2.filter((_, i) => i % sk === 0);
+
+  if (simChart) {
+    simChart.data.labels = lbl;
+    simChart.data.datasets[0].data = pos2;
+    simChart.data.datasets[1].data = sp2;
+    simChart.data.datasets[2].data = pt2;
+    simChart.data.datasets[3].data = it2;
+    simChart.data.datasets[4].data = dt3;
+    simChart.update('none');
+  } else {
+    const cs = getComputedStyle(document.documentElement);
+    const ct = cs.getPropertyValue('--text3').trim() || '#5d6470';
+    const cg = cs.getPropertyValue('--border').trim() || '#dde0e6';
+    simChart = new Chart(document.getElementById('simChart'), {
+      type: 'line',
+      data: {
+        labels: lbl,
+        datasets: [
+          { label: 'Position', data: pos2, borderColor: '#6366f1', borderWidth: 2.5, pointRadius: 0, tension: 0.3, fill: false, yAxisID: 'y' },
+          { label: 'Setpoint', data: sp2, borderColor: '#10b981', borderWidth: 1.5, borderDash: [6, 3], pointRadius: 0, fill: false, yAxisID: 'y' },
+          { label: 'P', data: pt2, borderColor: '#3b82f6', borderWidth: 1, pointRadius: 0, tension: 0.3, fill: false, yAxisID: 'y2' },
+          { label: 'I', data: it2, borderColor: '#f59e0b', borderWidth: 1, pointRadius: 0, tension: 0.3, fill: false, yAxisID: 'y2' },
+          { label: 'D', data: dt3, borderColor: '#14b8a6', borderWidth: 1, pointRadius: 0, tension: 0.3, fill: false, yAxisID: 'y2' },
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: ct, font: { size: 11 }, maxTicksLimit: 9 }, grid: { color: cg } },
+          y: { position: 'left', title: { display: true, text: 'Position', color: ct, font: { size: 11 } }, ticks: { color: ct, font: { size: 11 }, callback: v => v.toFixed(1) }, grid: { color: cg } },
+          y2: { position: 'right', title: { display: true, text: 'Control Terms', color: ct, font: { size: 11 } }, ticks: { color: ct, font: { size: 11 } }, grid: { drawOnChartArea: false } }
+        }
+      }
+    });
+  }
+}
+
+// Redraw the chart in the new colors when the theme changes (system setting or the toggle)
+document.addEventListener('themechange', function () {
+  if (typeof simChart !== 'undefined' && simChart) { simChart.destroy(); simChart = null; update(); }
+});
+
+function setPreset(a, b, c) {
+  document.getElementById('kp').value = a;
+  document.getElementById('ki').value = b;
+  document.getElementById('kd').value = c;
+  update();
+}
+
+// ── Copy code ──────────────────────────────────────────────
+function setCmd(v){
+  document.body.setAttribute('data-cmd',v);
+  document.querySelectorAll('.cmd-btn').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.cmd===v?'true':'false');});
+  try{localStorage.setItem('cmdVersion',v);}catch(e){}
+  window.name=(window.name||'').replace(/(^|;)cmd:(v2|v3);/g,'$1')+'cmd:'+v+';';
+}
+(function(){var v=null,m=/(?:^|;)cmd:(v2|v3);/.exec(window.name||'');if(m)v=m[1];if(!v){try{v=localStorage.getItem('cmdVersion');}catch(e){}} if(v!=='v2'&&v!=='v3')v='v2'; setCmd(v);})();
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.textContent).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1800);
+  });
+}
+
+// ── Nav active state ───────────────────────────────────────
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.sticky-nav a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) cur = s.id; });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+  });
+}, { passive: true });
+
+update();
+</script>
+</body>
+</html>

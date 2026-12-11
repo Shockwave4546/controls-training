@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WPILib Code Snippets — Team 4546</title>
+<style>
+:root{--red:#dc2626;--blue:#3b82f6;--blue-dark:#1d4ed8;--green:#10b981;--amber:#f59e0b;--purple:#8b5cf6;--orange:#f97316;--border:#e5e7eb;--bg2:#f9fafb;--bg3:#f3f4f6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-sans-serif,system-ui,sans-serif;font-size:15px;color:#111827;background:#fff;line-height:1.65}
+.site-header{background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#fff;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.team-num{font-size:30px;font-weight:700;color:#dc2626;font-family:ui-monospace,monospace}
+.team-name{font-size:14px;font-weight:600}
+.team-sub{font-size:11px;color:#94a3b8}
+.page-title{font-size:15px;color:#cbd5e1;text-align:right}
+.page-title strong{display:block;font-size:18px;color:#fff}
+.container{max-width:860px;margin:0 auto;padding:36px 24px}
+.intro{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px 18px;margin-bottom:28px;font-size:13.5px;line-height:1.7;color:#1e3a8a}
+/* Snippet filter nav */
+.filter-nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:24px}
+.filter-btn{font-size:12px;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:#fff;color:#374151;cursor:pointer;font-family:inherit;transition:all .12s}
+.filter-btn:hover,.filter-btn.active{background:#0f172a;color:#fff;border-color:#0f172a}
+/* Snippet cards */
+.snip-card{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:20px;overflow:hidden}
+.snip-header{padding:14px 18px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.snip-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.snip-desc{font-size:13px;color:#6b7280;line-height:1.6;max-width:580px}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;padding:10px 18px 0}
+.tag{font-size:11px;font-weight:500;padding:2px 8px;border-radius:4px}
+.tag-swerve{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.tag-arm{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+.tag-vision{background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe}
+.tag-general{background:#f0fdf4;color:#065f46;border:1px solid #bbf7d0}
+.tag-advanced{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+/* Code */
+.code-wrap{position:relative;margin:12px 0 0}
+.code-block{background:#0f172a;padding:18px 18px 18px;overflow-x:auto;margin:0}
+.code-block pre{font-family:ui-monospace,'Courier New',monospace;font-size:12.5px;line-height:1.95;color:#e2e8f0;white-space:pre}
+.code-block .c{color:#64748b}
+.code-block .k{color:#7dd3fc}
+.code-block .t{color:#86efac}
+.code-block .n{color:#fcd34d}
+.code-block .s{color:#f9a8d4}
+.code-lang{position:absolute;top:0;left:0;background:#1e293b;font-size:10px;color:#94a3b8;padding:4px 12px;font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;border-bottom-right-radius:6px}
+.copy-btn{position:absolute;top:0;right:0;font-size:11.5px;padding:5px 14px;background:#1e293b;color:#94a3b8;border:none;cursor:pointer;font-family:inherit;transition:all .12s;border-bottom-left-radius:6px}
+.copy-btn:hover{background:#334155;color:#e2e8f0}
+.copy-btn.copied{background:#065f46;color:#6ee7b7}
+/* Notes */
+.snip-notes{padding:12px 18px;background:#f9fafb;border-top:1px solid var(--border);font-size:13px;color:#374151;line-height:1.75}
+.snip-notes strong{color:#111}
+.snip-notes code{background:#e5e7eb;padding:1px 5px;border-radius:3px;font-size:12px}
+/* Section headers */
+.section-divider{margin:32px 0 16px;display:flex;align-items:center;gap:12px}
+.section-divider h2{font-size:17px;font-weight:600;white-space:nowrap}
+.section-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+footer{background:var(--bg3);border-top:1px solid var(--border);padding:16px 32px;font-size:12px;color:#9ca3af;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:40px}
+footer a{color:#9ca3af;text-decoration:none}
+footer a:hover{color:#374151}
+@media(max-width:560px){.container{padding:20px 14px}.site-header{padding:14px 16px}}
+
+/* Command v2 / v3 switch */
+.cmd-switch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 22px;font-size:13px}
+.cmd-switch strong{margin-right:4px}
+.cmd-btn{font-size:12.5px;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:#fff;color:#374151;cursor:pointer;font-family:inherit}
+.cmd-btn[aria-pressed="true"]{background:#0f172a;color:#fff;border-color:#0f172a}
+body[data-cmd="v2"] .v3-only{display:none}
+body[data-cmd="v3"] .v2-only{display:none}
+.v3-note{background:#f5f3ff;border-top:1px solid #ddd6fe;padding:10px 18px;font-size:12.5px;line-height:1.7;color:#4c1d95}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body data-cmd="v2">
+<style>.hublink{display:block;position:sticky;top:0;z-index:300;box-sizing:border-box;height:30px;padding:6px 16px;line-height:18px;font:13px/18px system-ui,sans-serif;background:#0f172a;color:#fff;text-decoration:none}@media print{.hublink{display:none}}</style>
+<a class="hublink" href="../index.html">← All training guides</a>
+
+<header class="page-head" style="max-width:860px">
+  <p class="sub">Dover Shockwave Robotics · Training demo</p>
+  <h1>PID code snippets</h1>
+</header>
+
+<div class="container">
+
+<div class="intro">
+  <strong>Copy-paste ready WPILib Java snippets.</strong> Click <em>Copy</em> on any block to copy it to your clipboard. Code is written to be readable and educational — real robot code should add error handling, logging, and subsystem structure as appropriate.<br>
+  <strong>Command v2 tabs</strong> are the original snippets, written for the WPILib 2024/2025 API (not re-checked since).
+  <strong>Command v3 tabs</strong> are for WPILib 2027 <strong>alpha-8</strong>: they compile against the alpha-8 jars, but have <em>not</em> been run on a robot, and alpha APIs can still change.
+  A project uses <em>either</em> v2 <em>or</em> v3, not both (WPILib's <code>CommandsV3.json</code> conflicts with the v2 vendordep).
+  <details style="margin-top:8px"><summary style="cursor:pointer"><strong>What changes in the v3 tabs</strong></summary>
+  <ul style="margin:6px 0 0 20px">
+    <li><code>Subsystem</code> → <code>Mechanism</code>. There is no <code>periodic()</code>, <code>execute()</code> or <code>isFinished()</code>: a command is a loop that calls <code>coroutine.yield()</code> once per 20 ms pass and ends when the loop ends.</li>
+    <li>Imports move from <code>edu.wpi.first…</code> to <code>org.wpilib…</code> (for example <code>org.wpilib.math.controller.PIDController</code>).</li>
+    <li><code>ChassisSpeeds</code> → <code>ChassisVelocities</code>. <code>SwerveModuleState</code> → <code>SwerveModuleVelocity</code> (<code>.speedMetersPerSecond</code> → <code>.velocity</code>, <code>.optimize(angle)</code> is a method on the object).</li>
+    <li><code>MathUtil.clamp</code> is not in alpha-8: use Java's <code>Math.clamp</code>.</li>
+    <li>Vendor library calls (CTRE, REV, PhotonVision) are copied from the v2 tab and are <strong>not</strong> checked against 2027 builds.</li>
+  </ul></details>
+</div>
+<div class="cmd-switch" role="group" aria-label="Command-based version">
+  <strong>Show code for:</strong>
+  <button class="cmd-btn" data-cmd="v2" aria-pressed="true" onclick="setCmd('v2')">Command v2 (WPILib 2024–2026)</button>
+  <button class="cmd-btn" data-cmd="v3" aria-pressed="false" onclick="setCmd('v3')">Command v3 (WPILib 2027 alpha-8)</button>
+</div>
+
+<div class="filter-nav">
+  <button class="filter-btn active" onclick="filter('all',this)">All Snippets</button>
+  <button class="filter-btn" onclick="filter('general',this)">General PID</button>
+  <button class="filter-btn" onclick="filter('swerve',this)">Swerve Drive</button>
+  <button class="filter-btn" onclick="filter('arm',this)">Arm Control</button>
+  <button class="filter-btn" onclick="filter('vision',this)">Vision</button>
+  <button class="filter-btn" onclick="filter('advanced',this)">Advanced</button>
+</div>
+
+<!-- ─────────────── GENERAL PID ─────────────── -->
+<div class="section-divider"><h2>General PID</h2></div>
+
+<div class="snip-card" data-tags="general">
+  <div class="snip-header">
+    <div><div class="snip-title">Basic PIDController Setup (WPILib)</div><div class="snip-desc">The standard WPILib PIDController — works for position or velocity control. All you need for most FRC subsystems.</div></div>
+  </div>
+  <div class="tag-row"><span class="tag tag-general">General</span></div>
+  <div class="code-wrap v2-only">
+    <div class="code-block">
+      <span class="code-lang">Java</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> edu.wpi.first.math.controller.PIDController;
+<span class="k">import</span> edu.wpi.first.math.MathUtil;
+
+<span class="c">// ── Declaration (in your Subsystem class) ──────────────────</span>
+<span class="k">private final</span> PIDController pid = <span class="k">new</span> PIDController(
+    kP,   <span class="c">// proportional gain</span>
+    kI,   <span class="c">// integral gain (start at 0)</span>
+    kD    <span class="c">// derivative gain (start at 0)</span>
+);
+
+<span class="c">// Optional but recommended:</span>
+pid.setTolerance(positionToleranceUnits, velocityToleranceUnits);
+pid.setIntegratorRange(-0.2, 0.2);  <span class="c">// cap windup</span>
+
+<span class="c">// ── Usage in periodic() ────────────────────────────────────</span>
+double measurement = sensor.getPosition();
+double output = pid.calculate(measurement, setpoint);
+output = MathUtil.clamp(output, -1.0, 1.0);  <span class="c">// safety clamp</span>
+motor.set(output);
+
+<span class="c">// ── Check if on target ─────────────────────────────────────</span>
+<span class="k">if</span> (pid.atSetpoint()) {
+    <span class="c">// close enough — trigger next action</span>
+}</pre>
+    </div>
+  </div>
+  <div class="code-wrap v3-only">
+    <div class="code-block">
+      <span class="code-lang">Java · Lift.java · Command v3</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> org.wpilib.command3.Command;
+<span class="k">import</span> org.wpilib.command3.Mechanism;
+<span class="k">import</span> org.wpilib.math.controller.PIDController;
+
+<span class="k">public</span> <span class="k">class</span> Lift <span class="k">implements</span> Mechanism {
+    <span class="c">// motor and sensor = your vendor&#x27;s motor and encoder objects</span>
+
+    <span class="c">// ── Declaration (in your Mechanism class) ──────────────────</span>
+    <span class="k">private</span> <span class="k">final</span> PIDController pid = <span class="k">new</span> PIDController(
+        kP,   <span class="c">// proportional gain</span>
+        kI,   <span class="c">// integral gain (start at 0)</span>
+        kD    <span class="c">// derivative gain (start at 0)</span>
+    );
+
+    <span class="k">public</span> Lift() {
+        <span class="c">// Optional but recommended:</span>
+        pid.setTolerance(positionToleranceUnits, velocityToleranceUnits);
+        pid.setIntegratorRange(-0.2, 0.2);  <span class="c">// cap windup</span>
+
+        <span class="c">// Runs whenever no other command needs the lift: stop the motor</span>
+        setDefaultCommand(
+            runRepeatedly(() -&gt; motor.set(0.0))
+                .withPriority(Command.LOWEST_PRIORITY)
+                .named(<span class="s">&quot;Stop Lift&quot;</span>));
+    }
+
+    <span class="c">// ── A command: runs until the lift is on target ────────────</span>
+    <span class="k">public</span> Command moveTo(<span class="k">double</span> setpoint) {
+        <span class="k">return</span> run(coroutine -&gt; {
+            pid.reset();
+            <span class="k">do</span> {
+                <span class="k">double</span> measurement = sensor.getPosition();
+                <span class="k">double</span> output = pid.calculate(measurement, setpoint);
+                motor.set(Math.clamp(output, -1.0, 1.0));  <span class="c">// safety clamp</span>
+                coroutine.yield();                         <span class="c">// wait for the next 20 ms loop</span>
+            } <span class="k">while</span> (!pid.atSetpoint());                   <span class="c">// close enough: the command ends</span>
+        }).named(<span class="s">&quot;Move Lift To &quot;</span> + setpoint);
+    }
+}</pre>
+    </div>
+  </div>
+  <div class="v3-note v3-only"><strong>Command v3:</strong> the lift is a <code>Mechanism</code> and <code>moveTo</code> returns a command. The <code>do … while</code> loop is the command: each pass runs the PID once and <code>coroutine.yield()</code> waits for the next 20 ms loop. When the lift is close enough the loop ends, so the command ends (there is no <code>isFinished()</code>). The default command stops the motor whenever no other command is using the lift, including after a move is interrupted. <code>motor</code> and <code>sensor</code> are placeholders for your vendor objects.</div>
+  <div class="snip-notes">
+    <strong>Key points:</strong> <code>calculate(measurement, setpoint)</code> returns the control output each call. Call it every loop cycle (every 20ms in FRC). The default loop period used internally is 20ms — if you use a different rate, pass <code>period</code> as a 4th constructor argument.
+  </div>
+</div>
+
+<div class="snip-card" data-tags="general">
+  <div class="snip-header">
+    <div><div class="snip-title">Manual PID (From Scratch — Educational)</div><div class="snip-desc">Hand-written PID loop using just arithmetic — great for understanding what WPILib is doing under the hood. Pre-Calc friendly.</div></div>
+  </div>
+  <div class="tag-row"><span class="tag tag-general">General</span><span class="tag tag-general">Educational</span></div>
+  <div class="code-wrap">
+    <div class="code-block">
+      <span class="code-lang">Java</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="c">// Class-level fields</span>
+<span class="k">double</span> kP = 0.5, kI = 0.0, kD = 0.02;
+<span class="k">double</span> prevError = 0, integral = 0;
+<span class="k">static final double</span> DT = 0.02; <span class="c">// 20ms loop period</span>
+
+<span class="c">// ── Called every 20ms ─────────────────────────────────────</span>
+<span class="k">double</span> manualPID(<span class="k">double</span> setpoint, <span class="k">double</span> measurement) {
+    <span class="k">double</span> error = setpoint - measurement;
+
+    <span class="c">// P term — react to current error</span>
+    <span class="k">double</span> pTerm = kP * error;
+
+    <span class="c">// I term — accumulate past errors</span>
+    integral = integral + (error * DT);
+    integral = Math.max(-2.0, Math.min(2.0, integral)); <span class="c">// clamp windup</span>
+    <span class="k">double</span> iTerm = kI * integral;
+
+    <span class="c">// D term — rate of error change</span>
+    <span class="k">double</span> dTerm = kD * (error - prevError) / DT;
+    prevError = error;
+
+    <span class="k">return</span> Math.max(-1.0, Math.min(1.0, pTerm + iTerm + dTerm));
+}</pre>
+    </div>
+  </div>
+  <div class="snip-notes">
+    <strong>Teaching use:</strong> Walk students through this line by line. Each variable maps directly to the PID equation. Swap in WPILib's <code>PIDController</code> for actual robot use — it handles edge cases and is well-tested.
+  </div>
+</div>
+
+<!-- ─────────────── SWERVE ─────────────── -->
+<div class="section-divider"><h2>Swerve Drive</h2></div>
+
+<div class="snip-card" data-tags="swerve">
+  <div class="snip-header">
+    <div><div class="snip-title">Swerve Module — Steer + Drive PID</div><div class="snip-desc">Complete SwerveModule.java template with both PID loops, continuous input for steer, and feedforward for drive velocity.</div></div>
+  </div>
+  <div class="tag-row"><span class="tag tag-swerve">Swerve</span><span class="tag tag-general">Feedforward</span></div>
+  <div class="code-wrap v2-only">
+    <div class="code-block">
+      <span class="code-lang">Java · SwerveModule.java</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> edu.wpi.first.math.controller.PIDController;
+<span class="k">import</span> edu.wpi.first.math.MathUtil;
+
+<span class="c">// ── Constants ─────────────────────────────────────────────</span>
+<span class="k">static final double</span> STEER_KP = 0.5, STEER_KI = 0, STEER_KD = 0.02;
+<span class="k">static final double</span> DRIVE_KP = 0.05, DRIVE_KI = 0, DRIVE_KD = 0;
+<span class="k">static final double</span> DRIVE_KF = 0.222; <span class="c">// 12V / max_free_speed_rps</span>
+
+<span class="c">// ── PID controllers ───────────────────────────────────────</span>
+PIDController steerPID = <span class="k">new</span> PIDController(STEER_KP, STEER_KI, STEER_KD);
+PIDController drivePID = <span class="k">new</span> PIDController(DRIVE_KP, DRIVE_KI, DRIVE_KD);
+
+<span class="c">// CRITICAL: continuous input prevents 359→1° = 358° the wrong way</span>
+steerPID.enableContinuousInput(-180, 180);
+steerPID.setTolerance(0.5);  <span class="c">// degrees</span>
+
+<span class="c">// ── Called every 20ms with desired state ──────────────────</span>
+<span class="k">void</span> setDesiredState(SwerveModuleState state) {
+    state = SwerveModuleState.optimize(state, getModuleAngle());
+
+    <span class="c">// Steer PID — angle control</span>
+    <span class="k">double</span> currentAngle = canCoder.getAbsolutePosition().getValueAsDouble();
+    <span class="k">double</span> steerOutput = steerPID.calculate(currentAngle,
+                                            state.angle.getDegrees());
+    steerMotor.set(MathUtil.clamp(steerOutput, -1.0, 1.0));
+
+    <span class="c">// Drive PID + FF — velocity control</span>
+    <span class="k">double</span> measuredVelocity = getDriveVelocityMPS();  <span class="c">// m/s</span>
+    <span class="k">double</span> ff = DRIVE_KF * state.speedMetersPerSecond;
+    <span class="k">double</span> fb = drivePID.calculate(measuredVelocity,
+                                    state.speedMetersPerSecond);
+    driveMotor.setVoltage(ff + fb);
+}</pre>
+    </div>
+  </div>
+  <div class="code-wrap v3-only">
+    <div class="code-block">
+      <span class="code-lang">Java · SwerveModule.java · Command v3</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> org.wpilib.math.controller.PIDController;
+<span class="k">import</span> org.wpilib.math.geometry.Rotation2d;
+<span class="k">import</span> org.wpilib.math.kinematics.SwerveModuleVelocity;
+
+<span class="k">public</span> <span class="k">class</span> SwerveModule {
+    <span class="c">// canCoder, steerMotor, driveMotor = your vendor&#x27;s objects</span>
+
+    <span class="c">// ── Constants ─────────────────────────────────────────────</span>
+    <span class="k">static</span> <span class="k">final</span> <span class="k">double</span> STEER_KP = 0.5, STEER_KI = 0, STEER_KD = 0.02;
+    <span class="k">static</span> <span class="k">final</span> <span class="k">double</span> DRIVE_KP = 0.05, DRIVE_KI = 0, DRIVE_KD = 0;
+    <span class="k">static</span> <span class="k">final</span> <span class="k">double</span> DRIVE_KF = 0.222; <span class="c">// 12V / max_free_speed_rps</span>
+
+    <span class="c">// ── PID controllers ───────────────────────────────────────</span>
+    <span class="k">private</span> <span class="k">final</span> PIDController steerPID = <span class="k">new</span> PIDController(STEER_KP, STEER_KI, STEER_KD);
+    <span class="k">private</span> <span class="k">final</span> PIDController drivePID = <span class="k">new</span> PIDController(DRIVE_KP, DRIVE_KI, DRIVE_KD);
+
+    <span class="k">public</span> SwerveModule() {
+        <span class="c">// CRITICAL: continuous input prevents 359→1° = 358° the wrong way</span>
+        steerPID.enableContinuousInput(-180, 180);
+        steerPID.setTolerance(0.5);  <span class="c">// degrees</span>
+    }
+
+    <span class="c">// ── Called every 20ms by the drivetrain&#x27;s command ─────────</span>
+    <span class="k">public</span> <span class="k">void</span> setDesiredVelocity(SwerveModuleVelocity state) {
+        state = state.optimize(getModuleAngle());
+
+        <span class="c">// Steer PID — angle control</span>
+        <span class="k">double</span> currentAngle = canCoder.getAbsolutePosition().getValueAsDouble();
+        <span class="k">double</span> steerOutput = steerPID.calculate(currentAngle, state.angle.getDegrees());
+        steerMotor.set(Math.clamp(steerOutput, -1.0, 1.0));
+
+        <span class="c">// Drive PID + FF — velocity control</span>
+        <span class="k">double</span> measuredVelocity = getDriveVelocityMPS();  <span class="c">// m/s</span>
+        <span class="k">double</span> ff = DRIVE_KF * state.velocity;
+        <span class="k">double</span> fb = drivePID.calculate(measuredVelocity, state.velocity);
+        driveMotor.setVoltage(ff + fb);
+    }
+}</pre>
+    </div>
+  </div>
+  <div class="v3-note v3-only"><strong>Command v3:</strong> only the 2027 names change. The module itself has no command code: your drivetrain mechanism calls <code>setDesiredVelocity</code> from its command every loop. <code>SwerveModuleVelocity.optimize(angle)</code> returns the optimized value, so assign it back. The CANcoder and motor calls are copied from v2 and not checked against 2027 vendor libraries.</div>
+  <div class="snip-notes">
+    <strong>Tuning starting points:</strong> Steer: <code>Kp=0.5, Ki=0, Kd=0.02</code>. Drive: <code>Kp=0.05, Ki=0, Kd=0</code>, <code>kF = 12V ÷ max_RPM × (60 / gearRatio × wheelCircumference)</code>. Always tune in Phoenix Tuner X or Shuffleboard with live graphs.
+    <br><strong>Note:</strong> <code>SwerveModuleState.optimize()</code> prevents the module from spinning more than 90° by reversing drive direction — don't skip this!
+  </div>
+</div>
+
+<!-- ─────────────── ARM ─────────────── -->
+<div class="section-divider"><h2>Arm Control</h2></div>
+
+<div class="snip-card" data-tags="arm">
+  <div class="snip-header">
+    <div><div class="snip-title">Arm — ArmFeedforward + ProfiledPIDController</div><div class="snip-desc">Gold-standard arm control: gravity feedforward + trapezoidal motion profile + PID. Smooth, safe, competition-ready.</div></div>
+  </div>
+  <div class="tag-row"><span class="tag tag-arm">Arm</span><span class="tag tag-general">Feedforward</span><span class="tag tag-general">Motion Profile</span></div>
+  <div class="code-wrap v2-only">
+    <div class="code-block">
+      <span class="code-lang">Java · ArmSubsystem.java</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> edu.wpi.first.math.controller.ArmFeedforward;
+<span class="k">import</span> edu.wpi.first.math.controller.ProfiledPIDController;
+<span class="k">import</span> edu.wpi.first.math.trajectory.TrapezoidProfile;
+<span class="k">import</span> edu.wpi.first.math.MathUtil;
+
+<span class="c">// ── Feedforward (characterize the arm physically) ─────────</span>
+<span class="c">// kS = static friction (V), kG = gravity (V), kV = velocity gain</span>
+ArmFeedforward ff = <span class="k">new</span> ArmFeedforward(0.05, 0.45, 0.0);
+
+<span class="c">// ── ProfiledPIDController — limits speed AND acceleration ─</span>
+ProfiledPIDController pid = <span class="k">new</span> ProfiledPIDController(
+    kP, kI, kD,   <span class="c">// kP in volts per radian: the PID output is volts</span>
+    <span class="k">new</span> TrapezoidProfile.Constraints(
+        Math.PI,       <span class="c">// max velocity: π rad/s (~180°/s)</span>
+        Math.PI * 2    <span class="c">// max acceleration: 2π rad/s²</span>
+    )
+);
+pid.setTolerance(0.05);                  <span class="c">// ~3°</span>
+pid.setIntegratorRange(-0.15, 0.15);
+
+<span class="c">// ── Called every 20ms ─────────────────────────────────────</span>
+<span class="k">void</span> setArmAngle(<span class="k">double</span> targetRadians) {
+    <span class="k">double</span> currentAngle = encoder.getPosition(); <span class="c">// radians</span>
+
+    <span class="k">double</span> ffOutput  = ff.calculate(currentAngle, 0);
+    <span class="k">double</span> pidOutput = pid.calculate(currentAngle, targetRadians);
+
+    <span class="k">double</span> output = MathUtil.clamp(ffOutput + pidOutput, -9.0, 9.0);  <span class="c">// volts</span>
+    armMotor.setVoltage(output);
+}
+
+<span class="c">// ── Tuning sequence ────────────────────────────────────────</span>
+<span class="c">// 1. Set kP=kI=kD=0. Increase kG until arm holds horizontal.</span>
+<span class="c">// 2. Increase kP until arm moves to target without oscillating.</span>
+<span class="c">// 3. Add kD to reduce overshoot between setpoints.</span>
+<span class="c">// 4. Adjust TrapezoidProfile constraints (start conservative).</span>
+<span class="c">// 5. Add tiny kI only if a persistent offset remains.</span></pre>
+    </div>
+  </div>
+  <div class="code-wrap v3-only">
+    <div class="code-block">
+      <span class="code-lang">Java · Arm.java · Command v3</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> org.wpilib.command3.Command;
+<span class="k">import</span> org.wpilib.command3.Mechanism;
+<span class="k">import</span> org.wpilib.math.controller.ArmFeedforward;
+<span class="k">import</span> org.wpilib.math.controller.ProfiledPIDController;
+<span class="k">import</span> org.wpilib.math.trajectory.TrapezoidProfile;
+
+<span class="k">public</span> <span class="k">class</span> Arm <span class="k">implements</span> Mechanism {
+    <span class="c">// armMotor and encoder = your vendor&#x27;s motor and absolute encoder</span>
+
+    <span class="c">// ── Feedforward (characterize the arm physically) ─────────</span>
+    <span class="c">// kS = static friction (V), kG = gravity (V), kV = velocity gain</span>
+    <span class="k">private</span> <span class="k">final</span> ArmFeedforward ff = <span class="k">new</span> ArmFeedforward(0.05, 0.45, 0.0);
+
+    <span class="c">// ── ProfiledPIDController — limits speed AND acceleration ─</span>
+    <span class="k">private</span> <span class="k">final</span> ProfiledPIDController pid = <span class="k">new</span> ProfiledPIDController(
+        kP, kI, kD,   <span class="c">// kP in volts per radian: the PID output is volts</span>
+        <span class="k">new</span> TrapezoidProfile.Constraints(
+            Math.PI,       <span class="c">// max velocity: π rad/s (~180°/s)</span>
+            Math.PI * 2    <span class="c">// max acceleration: 2π rad/s²</span>
+        )
+    );
+
+    <span class="k">private</span> <span class="k">boolean</span> needsReset = true;
+
+    <span class="k">public</span> Arm() {
+        pid.setTolerance(0.05);                  <span class="c">// ~3°</span>
+        pid.setIntegratorRange(-0.15, 0.15);
+        setDefaultCommand(holdCommand());
+    }
+
+    <span class="c">// ── One pass of the control loop (every 20ms) ─────────────</span>
+    <span class="k">private</span> <span class="k">void</span> runControl() {
+        <span class="k">double</span> currentAngle = encoder.getPosition(); <span class="c">// radians</span>
+
+        <span class="k">if</span> (needsReset) {                            <span class="c">// start the plan from where the arm really is</span>
+            pid.reset(currentAngle);
+            pid.setGoal(currentAngle);
+            needsReset = false;
+        }
+
+        <span class="k">double</span> ffOutput  = ff.calculate(currentAngle, 0);
+        <span class="k">double</span> pidOutput = pid.calculate(currentAngle);  <span class="c">// the goal was set with setGoal()</span>
+
+        <span class="k">double</span> output = Math.clamp(ffOutput + pidOutput, -9.0, 9.0);  <span class="c">// volts</span>
+        armMotor.setVoltage(output);
+    }
+
+    <span class="c">// Default command: keep holding the last goal against gravity</span>
+    <span class="k">private</span> Command holdCommand() {
+        <span class="k">return</span> runRepeatedly(<span class="k">this</span>::runControl)
+            .withPriority(Command.LOWEST_PRIORITY)
+            .named(<span class="s">&quot;Hold Arm&quot;</span>);
+    }
+
+    <span class="c">// A command that ends when the arm reaches the target</span>
+    <span class="k">public</span> Command moveTo(<span class="k">double</span> targetRadians) {
+        <span class="k">return</span> run(coroutine -&gt; {
+            pid.reset(encoder.getPosition());
+            pid.setGoal(targetRadians);
+            needsReset = false;
+            <span class="k">while</span> (!pid.atGoal()) {
+                runControl();
+                coroutine.yield();
+            }
+        }).named(<span class="s">&quot;Move Arm To &quot;</span> + targetRadians + <span class="s">&quot; rad&quot;</span>);
+    }
+
+    <span class="c">// ── Tuning sequence ────────────────────────────────────────</span>
+    <span class="c">// 1. Set kP=kI=kD=0. Increase kG until arm holds horizontal.</span>
+    <span class="c">// 2. Increase kP until arm moves to target without oscillating.</span>
+    <span class="c">// 3. Add kD to reduce overshoot between setpoints.</span>
+    <span class="c">// 4. Adjust TrapezoidProfile constraints (start conservative).</span>
+    <span class="c">// 5. Add tiny kI only if a persistent offset remains.</span>
+}</pre>
+    </div>
+  </div>
+  <div class="v3-note v3-only"><strong>Command v3:</strong> <code>holdCommand</code> is the default command, so the arm keeps holding its last goal against gravity. <code>moveTo</code> resets the profile from the arm’s real angle, sets the goal, and loops until <code>atGoal()</code>. Call the controller once per loop (<code>runControl()</code> is the only place that does). The structure follows the verified elevator example in the Shockwave curriculum (Lesson 54.3); this arm version compiles on alpha-8 but was not run.</div>
+  <div class="snip-notes">
+    <strong>Why <code>ProfiledPIDController</code>?</strong> It generates a smooth trapezoidal velocity profile internally — the arm doesn't try to jump instantly to the target. This prevents mechanical shock, encoder slip, and current spikes. The PID tracks the profile setpoint, not the final goal directly.<br>
+    <strong>Encoder zero:</strong> Use an absolute encoder and define zero as horizontal (or whatever reference you choose). Call <code>encoder.setPosition(0)</code> at the home position on startup.
+  </div>
+</div>
+
+<!-- ─────────────── VISION ─────────────── -->
+<div class="section-divider"><h2>Vision + Swerve</h2></div>
+
+<div class="snip-card" data-tags="vision">
+  <div class="snip-header">
+    <div><div class="snip-title">PhotonVision — AprilTag Aim + Drive</div><div class="snip-desc">Two PIDs running simultaneously: heading PID to center the tag, distance PID to stop at target range. Combined into one ChassisSpeeds.</div></div>
+  </div>
+  <div class="tag-row"><span class="tag tag-vision">Vision</span><span class="tag tag-swerve">Swerve</span></div>
+  <div class="code-wrap v2-only">
+    <div class="code-block">
+      <span class="code-lang">Java · DriveSubsystem.java</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> org.photonvision.PhotonCamera;
+<span class="k">import</span> org.photonvision.PhotonUtils;
+<span class="k">import</span> edu.wpi.first.math.controller.PIDController;
+<span class="k">import</span> edu.wpi.first.math.kinematics.ChassisSpeeds;
+<span class="k">import</span> edu.wpi.first.math.util.Units;
+
+<span class="c">// ── Setup ─────────────────────────────────────────────────</span>
+PhotonCamera camera = <span class="k">new</span> PhotonCamera(<span class="s">"Arducam"</span>);
+
+PIDController headingPID = <span class="k">new</span> PIDController(0.035, 0.0, 0.002);
+PIDController distancePID = <span class="k">new</span> PIDController(0.6, 0.05, 0.08);
+
+headingPID.setTolerance(0.5);   <span class="c">// degrees</span>
+distancePID.setTolerance(0.05); <span class="c">// meters</span>
+distancePID.setIntegratorRange(-0.3, 0.3);
+
+<span class="k">static final double</span> TARGET_DISTANCE_M = 1.0;  <span class="c">// desired stop distance</span>
+<span class="k">static final double</span> CAMERA_HEIGHT_M    = 0.6;
+<span class="k">static final double</span> TARGET_HEIGHT_M    = 1.45; <span class="c">// speaker AprilTag height</span>
+<span class="k">static final double</span> CAMERA_PITCH_RAD   = Units.degreesToRadians(30);
+
+<span class="c">// ── Call from Command.execute() every 20ms ────────────────</span>
+<span class="k">void</span> aimAtTarget() {
+    <span class="k">var</span> result = camera.getLatestResult();
+
+    <span class="k">if</span> (!result.hasTargets()) {
+        swerveDrive.drive(<span class="k">new</span> ChassisSpeeds(0, 0, 0));
+        <span class="k">return</span>;
+    }
+
+    <span class="k">var</span> target = result.getBestTarget();
+
+    <span class="c">// Heading: yaw = 0 means tag is perfectly centered</span>
+    <span class="k">double</span> yawDeg  = target.getYaw();
+    <span class="k">double</span> rotation = -headingPID.calculate(yawDeg, 0.0); <span class="c">// rad/s</span>
+
+    <span class="c">// Distance: use PhotonUtils helper (requires camera calibration)</span>
+    <span class="k">double</span> distM = PhotonUtils.calculateDistanceToTargetMeters(
+        CAMERA_HEIGHT_M, TARGET_HEIGHT_M,
+        CAMERA_PITCH_RAD,
+        Units.degreesToRadians(target.getPitch()));
+    <span class="k">double</span> forward = -distancePID.calculate(distM, TARGET_DISTANCE_M); <span class="c">// m/s</span>
+
+    <span class="c">// Combine into robot-relative ChassisSpeeds → swerve</span>
+    swerveDrive.drive(<span class="k">new</span> ChassisSpeeds(forward, 0, rotation));
+}
+
+<span class="c">// ── isOnTarget() for Command.isFinished() ─────────────────</span>
+<span class="k">boolean</span> isAimed() {
+    <span class="k">return</span> headingPID.atSetpoint() && distancePID.atSetpoint();
+}</pre>
+    </div>
+  </div>
+  <div class="code-wrap v3-only">
+    <div class="code-block">
+      <span class="code-lang">Java · Drive.java · Command v3</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> org.photonvision.PhotonCamera;
+<span class="k">import</span> org.photonvision.PhotonUtils;
+<span class="k">import</span> org.wpilib.command3.Command;
+<span class="k">import</span> org.wpilib.command3.Mechanism;
+<span class="k">import</span> org.wpilib.math.controller.PIDController;
+<span class="k">import</span> org.wpilib.math.kinematics.ChassisVelocities;
+<span class="k">import</span> org.wpilib.math.util.Units;
+
+<span class="k">public</span> <span class="k">class</span> Drive <span class="k">implements</span> Mechanism {
+    <span class="c">// swerveDrive = your drive code that accepts ChassisVelocities</span>
+
+    <span class="c">// ── Setup ─────────────────────────────────────────────────</span>
+    <span class="k">private</span> <span class="k">final</span> PhotonCamera camera = <span class="k">new</span> PhotonCamera(<span class="s">&quot;Arducam&quot;</span>);
+
+    <span class="k">private</span> <span class="k">final</span> PIDController headingPID = <span class="k">new</span> PIDController(0.035, 0.0, 0.002);
+    <span class="k">private</span> <span class="k">final</span> PIDController distancePID = <span class="k">new</span> PIDController(0.6, 0.05, 0.08);
+
+    <span class="k">static</span> <span class="k">final</span> <span class="k">double</span> TARGET_DISTANCE_M = 1.0;  <span class="c">// desired stop distance</span>
+    <span class="k">static</span> <span class="k">final</span> <span class="k">double</span> CAMERA_HEIGHT_M    = 0.6;
+    <span class="k">static</span> <span class="k">final</span> <span class="k">double</span> TARGET_HEIGHT_M    = 1.45; <span class="c">// speaker AprilTag height</span>
+    <span class="k">static</span> <span class="k">final</span> <span class="k">double</span> CAMERA_PITCH_RAD   = Units.degreesToRadians(30);
+
+    <span class="k">public</span> Drive() {
+        headingPID.setTolerance(0.5);   <span class="c">// degrees</span>
+        distancePID.setTolerance(0.05); <span class="c">// meters</span>
+        distancePID.setIntegratorRange(-0.3, 0.3);
+    }
+
+    <span class="c">// ── One pass of the aiming loop (every 20ms) ──────────────</span>
+    <span class="k">private</span> <span class="k">void</span> aimAtTarget() {
+        <span class="k">var</span> result = camera.getLatestResult();
+
+        <span class="k">if</span> (!result.hasTargets()) {
+            swerveDrive.drive(<span class="k">new</span> ChassisVelocities(0, 0, 0));
+            <span class="k">return</span>;
+        }
+
+        <span class="k">var</span> target = result.getBestTarget();
+
+        <span class="c">// Heading: yaw = 0 means tag is perfectly centered</span>
+        <span class="k">double</span> yawDeg  = target.getYaw();
+        <span class="k">double</span> rotation = -headingPID.calculate(yawDeg, 0.0); <span class="c">// rad/s</span>
+
+        <span class="c">// Distance: use PhotonUtils helper (requires camera calibration)</span>
+        <span class="k">double</span> distM = PhotonUtils.calculateDistanceToTargetMeters(
+            CAMERA_HEIGHT_M, TARGET_HEIGHT_M,
+            CAMERA_PITCH_RAD,
+            Units.degreesToRadians(target.getPitch()));
+        <span class="k">double</span> forward = -distancePID.calculate(distM, TARGET_DISTANCE_M); <span class="c">// m/s</span>
+
+        <span class="c">// Combine into robot-relative ChassisVelocities → swerve</span>
+        swerveDrive.drive(<span class="k">new</span> ChassisVelocities(forward, 0, rotation));
+    }
+
+    <span class="k">private</span> <span class="k">boolean</span> isAimed() {
+        <span class="k">return</span> headingPID.atSetpoint() &amp;&amp; distancePID.atSetpoint();
+    }
+
+    <span class="c">// ── The command: aim until on target, then stop ───────────</span>
+    <span class="k">public</span> Command aimCommand() {
+        <span class="k">return</span> run(coroutine -&gt; {
+            headingPID.reset();
+            distancePID.reset();
+            <span class="k">do</span> {
+                aimAtTarget();
+                coroutine.yield();
+            } <span class="k">while</span> (!isAimed());
+            swerveDrive.drive(<span class="k">new</span> ChassisVelocities(0, 0, 0));
+        }).named(<span class="s">&quot;Aim At Target&quot;</span>);
+    }
+}</pre>
+    </div>
+  </div>
+  <div class="v3-note v3-only"><strong>Command v3:</strong> <code>aimCommand()</code> replaces <code>execute()</code> plus <code>isFinished()</code>: loop, aim, yield, and stop the robot when <code>isAimed()</code> is true. The PhotonVision calls are unchanged from v2 and were <strong>not</strong> checked against a 2027 PhotonVision build (the compile check used stand-in classes for them).</div>
+  <div class="snip-notes">
+    <strong>Gains to start from:</strong> Heading: <code>Kp=0.035, Ki=0, Kd=0.002</code>. Distance: <code>Kp=0.6, Ki=0.05, Kd=0.08</code>. Tune heading first — watch yaw go to zero, then tune distance.<br>
+    <strong>Camera calibration:</strong> <code>calculateDistanceToTargetMeters()</code> needs accurate camera height and pitch — measure carefully! A 1cm height error causes ~5% distance error.
+  </div>
+</div>
+
+<div class="snip-card" data-tags="vision advanced">
+  <div class="snip-header">
+    <div><div class="snip-title">Latency-Compensated Pose Estimation</div><div class="snip-desc">Feed vision measurements into WPILib's Kalman-filter-based pose estimator with correct timestamps to correct for camera latency.</div></div>
+  </div>
+  <div class="tag-row"><span class="tag tag-vision">Vision</span><span class="tag tag-advanced">Advanced</span></div>
+  <div class="code-wrap v2-only">
+    <div class="code-block">
+      <span class="code-lang">Java</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
+<span class="k">import</span> org.photonvision.EstimatedRobotPose;
+<span class="k">import</span> org.photonvision.PhotonPoseEstimator;
+<span class="k">import</span> org.photonvision.PhotonPoseEstimator.PoseStrategy;
+
+<span class="c">// ── Setup ─────────────────────────────────────────────────</span>
+<span class="c">// Pose estimator uses odometry + Kalman filter</span>
+SwerveDrivePoseEstimator poseEstimator = <span class="k">new</span> SwerveDrivePoseEstimator(
+    SWERVE_KINEMATICS, getGyroRotation(),
+    getModulePositions(), initialPose
+);
+
+<span class="c">// PhotonPoseEstimator — multi-tag PnP gives best accuracy</span>
+PhotonPoseEstimator photonPoseEstimator = <span class="k">new</span> PhotonPoseEstimator(
+    AprilTagFields.k2024Crescendo.loadAprilTagLayoutField(),
+    PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR,
+    camera, ROBOT_TO_CAMERA_TRANSFORM
+);
+
+<span class="c">// ── Called every 20ms in periodic() ──────────────────────</span>
+<span class="k">void</span> updatePoseEstimation() {
+    <span class="c">// 1. Always update with wheel odometry</span>
+    poseEstimator.update(getGyroRotation(), getModulePositions());
+
+    <span class="c">// 2. Optionally fuse vision measurement if target seen</span>
+    Optional&lt;EstimatedRobotPose&gt; visionPose =
+        photonPoseEstimator.update();
+
+    visionPose.ifPresent(estimated -> {
+        <span class="c">// Pass the CAPTURE timestamp — not Timer.getFPGATimestamp()</span>
+        poseEstimator.addVisionMeasurement(
+            estimated.estimatedPose.toPose2d(),
+            estimated.timestampSeconds,   <span class="c">// ← capture time, not now</span>
+            VecBuilder.fill(0.1, 0.1, 0.05) <span class="c">// std devs: xy(m), theta(rad)</span>
+        );
+    });
+}
+
+<span class="t">// getPose() → use poseEstimator.getEstimatedPosition() everywhere</span></pre>
+    </div>
+  </div>
+  <div class="code-wrap v3-only">
+    <div class="code-block">
+      <span class="code-lang">Java · Localizer.java · Command v3</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> java.util.Optional;
+<span class="k">import</span> org.photonvision.EstimatedRobotPose;
+<span class="k">import</span> org.photonvision.PhotonPoseEstimator;
+<span class="k">import</span> org.photonvision.PhotonPoseEstimator.PoseStrategy;
+<span class="k">import</span> org.wpilib.command3.Mechanism;
+<span class="k">import</span> org.wpilib.command3.Scheduler;
+<span class="k">import</span> org.wpilib.math.estimator.SwerveDrivePoseEstimator;
+<span class="k">import</span> org.wpilib.math.linalg.VecBuilder;
+
+<span class="k">public</span> <span class="k">class</span> Localizer <span class="k">implements</span> Mechanism {
+    <span class="c">// camera, SWERVE_KINEMATICS, getGyroRotation(), getModulePositions(),</span>
+    <span class="c">// initialPose, ROBOT_TO_CAMERA_TRANSFORM and the AprilTag layout = your robot&#x27;s values</span>
+
+    <span class="c">// ── Setup ─────────────────────────────────────────────────</span>
+    <span class="c">// Pose estimator uses odometry + Kalman filter</span>
+    <span class="k">private</span> <span class="k">final</span> SwerveDrivePoseEstimator poseEstimator = <span class="k">new</span> SwerveDrivePoseEstimator(
+        SWERVE_KINEMATICS, getGyroRotation(),
+        getModulePositions(), initialPose
+    );
+
+    <span class="c">// PhotonPoseEstimator — multi-tag PnP gives best accuracy</span>
+    <span class="k">private</span> <span class="k">final</span> PhotonPoseEstimator photonPoseEstimator = <span class="k">new</span> PhotonPoseEstimator(
+        tagLayout,
+        PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR,
+        camera, ROBOT_TO_CAMERA_TRANSFORM
+    );
+
+    <span class="k">public</span> Localizer() {
+        <span class="c">// v3 has no periodic(): ask the scheduler to call this every 20ms</span>
+        Scheduler.getDefault().addPeriodic(<span class="k">this</span>::updatePoseEstimation);
+    }
+
+    <span class="k">private</span> <span class="k">void</span> updatePoseEstimation() {
+        <span class="c">// 1. Always update with wheel odometry</span>
+        poseEstimator.update(getGyroRotation(), getModulePositions());
+
+        <span class="c">// 2. Optionally fuse vision measurement if target seen</span>
+        Optional&lt;EstimatedRobotPose&gt; visionPose = photonPoseEstimator.update();
+
+        visionPose.ifPresent(estimated -&gt; {
+            <span class="c">// Pass the CAPTURE timestamp — not the current time</span>
+            poseEstimator.addVisionMeasurement(
+                estimated.estimatedPose.toPose2d(),
+                estimated.timestampSeconds,   <span class="c">// ← capture time, not now</span>
+                VecBuilder.fill(0.1, 0.1, 0.05) <span class="c">// std devs: xy(m), theta(rad)</span>
+            );
+        });
+    }
+
+    <span class="c">// getPose() → use poseEstimator.getEstimatedPosition() everywhere</span>
+}</pre>
+    </div>
+  </div>
+  <div class="v3-note v3-only"><strong>Command v3:</strong> there is no <code>periodic()</code>, so the mechanism asks the scheduler to run <code>updatePoseEstimation</code> every loop with <code>Scheduler.getDefault().addPeriodic(…)</code>. PhotonVision and the AprilTag field loader are not checked against 2027 builds (stand-ins were used to compile). The old example used the 2024 field layout; use your current game’s.</div>
+  <div class="snip-notes">
+    <strong>The timestamp matters!</strong> Using current time instead of capture time tells the Kalman filter "this measurement happened right now" — but the robot has moved since then. The filter will "teleport" the pose. Always use <code>estimated.timestampSeconds</code>.<br>
+    <strong>Standard deviations:</strong> Lower values = more trust in vision. Increase them if your camera placement is poor or tags are far away.
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<p class="ai-credit" id="aicredit">Claude, an AI assistant made by Anthropic, researched and collected the information, and drafted this guide, including its text, diagrams and code. Shockwave mentors chose the topics, content and material, structure, format, visual style and interactive features, and review the guide before it is used with students.</p>
+
+<footer>
+  <span>Team 4546 · Dover Shockwave Robotics · WPILib Code Snippets</span>
+  <span>
+    <a href="index.html">← Interactive Guide</a> &nbsp;|&nbsp;
+    <a href="worksheet.html">Tuning Worksheet</a> &nbsp;|&nbsp;
+    <a href="exercises.html">Practice Problems</a>
+  </span>
+</footer>
+
+<script>
+function copySnip(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.textContent).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+function filter(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.snip-card').forEach(card => {
+    const tags = card.dataset.tags || '';
+    card.style.display = (tag === 'all' || tags.includes(tag)) ? '' : 'none';
+  });
+}
+
+function setCmd(v){
+  document.body.setAttribute('data-cmd',v);
+  document.querySelectorAll('.cmd-btn').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.cmd===v?'true':'false');});
+  try{localStorage.setItem('cmdVersion',v);}catch(e){}
+  window.name=(window.name||'').replace(/(^|;)cmd:(v2|v3);/g,'$1')+'cmd:'+v+';';
+}
+(function(){var v=null,m=/(?:^|;)cmd:(v2|v3);/.exec(window.name||'');if(m)v=m[1];if(!v){try{v=localStorage.getItem('cmdVersion');}catch(e){}} if(v!=='v2'&&v!=='v3')v='v2'; setCmd(v);})();
+</script>
+</body>
+</html>
