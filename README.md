@@ -27,14 +27,10 @@ The step between them is feedforward: predict the voltage, then let feedback han
 - [ ] Add a short feedforward bridge between the two guides
 - [ ] Mentor check of the Command v3 code tabs in `pid/index.html` and `pid/snippets.html` (compiled on WPILib 2027 alpha-8, not run on a robot)
 - [ ] Mentor check of the arm example's 9 V output limit and volts-per-radian gains in `pid/index.html` and `pid/snippets.html` before use on a robot
-- [ ] `pid/exercises.html` mentions `ChassisSpeeds` (two places), which is `ChassisVelocities` in WPILib 2027 alpha-8. Decide whether to add a note. The worksheet needs no change.
 
 ## Notes
 
-- `pid/` is a copy without git history. The original repo and its GitHub Pages site are unchanged.
 - `pid/index.html` and `pid/snippets.html` have a Command v2 / v3 switch. v3 means WPILib 2027 alpha-8 (`org.wpilib` imports, `Mechanism`, coroutine commands). Vendor calls (CTRE, REV, PhotonVision) in the v3 tabs are copied from v2 and unchecked against 2027 builds.
-- All pages have a light/dark button (not the printed worksheet). The page follows the system setting until the button is used; the choice is then kept for the tab and the device. The code is `pid/theme.js` for the PID pages and is written inline in `index.html` and `motors/index.html`.
-- Hosting: the repo is `Shockwave4546/controls-training`. The web address is not set yet, so no address is written in the guides or on the printed worksheet.
 
 ## AI use
 
