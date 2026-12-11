@@ -39,6 +39,7 @@ Everything is in `index.html`: styles first, then one `<section>` per tab, then 
 | Gearbox stacking verdicts and ratings | `function stack(` and `const RATE=` |
 | kV check calculator | `function kvCheck(` |
 | Source links and AI credit | end of `<main>` |
+| Footer buttons | `.site-foot` in the styles and the `<footer>` after `</main>` |
 | Light/dark button | `.theme-toggle` in the styles and the first `<script>` in `<head>` |
 
 Motor entries are `[id, name, vendor, dyno]`. Each data set is

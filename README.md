@@ -7,7 +7,7 @@ Open `index.html` to start. Plain HTML, CSS and JavaScript with no build step.
 | Folder | Guide | Notes |
 |---|---|---|
 | `motors/` | Motors and Gears | One self-contained page. Draft, mentor review pending |
-| `pid/` | PID Control | Guide, worksheet, exercises and code snippets, from `shockwave4546/PID-Guide` |
+| `pid/` | PID Control | Feedforward, PID and motion profiles: guide, worksheet, exercises and code snippets |
 
 ## Learning order
 

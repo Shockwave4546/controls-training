@@ -18,12 +18,9 @@ An interactive, self-contained web guide teaching PID control with feedforward (
 
 ---
 
-## 🔗 Hosting and sharing
+## 🔗 Using it offline
 
-The web address for this guide is not decided yet (it is moving), so no address is written
-here or on the printed worksheet. Once it is set, add it to the top-level `README.md`.
-
-- **Offline / competition:** open any `.html` file directly in a browser. No internet needed, including the simulator chart (Chart.js is bundled in `vendor/`)
+- **Offline / competition:** open any `.html` file directly in a browser. No internet needed, including the simulator charts (Chart.js is bundled in `vendor/`)
 - **Pit laptop:** put the folder on a USB drive and run `python -m http.server 8080` for local network access
 
 ---
@@ -32,10 +29,11 @@ here or on the printed worksheet. Once it is set, add it to the top-level `READM
 
 All files are plain HTML/CSS/JavaScript — no build tools, no framework.
 
-- **Change gains in examples** — search for `Kp=`, `Ki=`, `Kd=` in any file
-- **Add a new FRC application section** — copy an existing `<section>` block in `index.html`
-- **Update code snippets** — edit `snippets.html` directly; code is in `<pre>` blocks
-- **Reorder worksheet questions** — each question is a `<div class="q-block">` in `worksheet.html`
+- **Change simulator gains and plants** — the scripts are at the bottom of `index.html`: `runSim` (PID step), `runFF` (profile), `runVC` (flywheel) and `runPC` (elevator)
+- **Add a new FRC application section** — copy an existing `<section>` block in `index.html` and add it to the tab bar
+- **Update code snippets** — edit `snippets.html` directly; code is in `<pre>` blocks, one tab each for Command v2 and v3
+- **Edit worksheet parts** — each part is a `<div class="ws-section">` in `worksheet.html`
+- **Edit practice problems** — each question is a `<div class="q-block">` in `exercises.html`
 
 ---
 
@@ -47,12 +45,17 @@ All files are plain HTML/CSS/JavaScript — no build tools, no framework.
 
 ---
 
+## Look and feel
+
+`theme.css` holds the colors shared by all four pages. It matches the Motors guide: light by
+default, dark when the system is set to dark. Add `data-theme="dark"` or `data-theme="light"` to
+the `<html>` tag to force one. `theme.js` adds a light/dark button to each page and keeps the choice for the tab and the device. The worksheet stays white and has no button, because it is printed.
+
+---
+
 ## 📄 License
 
-MIT License, see `LICENSE` here and in the project root. Free to use, share, and modify for FRC educational purposes.  
-Built for **Team 4546 · Dover Shockwave Robotics** · Dover, NH. The bundled Chart.js keeps its own MIT notice at the top of `vendor/chart.umd.js`.
-
-*"Ctrl + F, PID" — good luck at competition.*
+MIT License, see `LICENSE` here and in the project root. Built for **Team 4546 · Dover Shockwave Robotics** · Dover, NH. The bundled Chart.js keeps its own MIT notice at the top of `vendor/chart.umd.js`.
 
 ## AI use
 
@@ -62,10 +65,3 @@ content and material, structure, format, visual style and interactive features, 
 the guide before it is used with students.
 
 Reviewed by: _pending_
-
-## Look and feel
-
-`theme.css` holds the colors shared by all four pages. It matches the Motors guide: light by
-default, dark when the system is set to dark. Add `data-theme="dark"` or `data-theme="light"` to
-the `<html>` tag to force one. `theme.js` adds a light/dark button to each page and keeps the choice for the tab and the device. The worksheet stays white and has no button, because it is printed.
-

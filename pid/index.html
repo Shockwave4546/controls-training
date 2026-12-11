@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PID Control Systems — Team 4546 Dover Shockwave Robotics</title>
+<title>PID Control — Team 4546 Dover Shockwave Robotics</title>
 <script src="vendor/chart.umd.js"></script>
 <style>
 :root {
@@ -181,7 +181,7 @@ body[data-cmd="v3"] .v2-only{display:none}
 <a class="hublink" href="../index.html">← All training guides</a>
 
 <header class="page-head" style="max-width:920px">
-  <p class="sub">Dover Shockwave Robotics · Training demo</p>
+  <p class="sub">Dover Shockwave Robotics · Controls training</p>
   <h1>PID control</h1>
 </header>
 
@@ -607,7 +607,7 @@ u = −<span style="color:#6366f1">K</span>x + r                           <span
      SECTION 3 — SIMULATOR
 ═══════════════════════════════════════════════ -->
 <section class="section" id="s3">
-  <h2>Interactive Simulator</h2>
+  <h2>Interactive Simulator: PID on Its Own</h2>
   <p class="section-intro">A motor drives a rotating mechanism from 0 to a target position (1.0). Adjust Kp, Ki, Kd and watch the response evolve in real time. Use the presets to see each term's effect.</p>
 
   <div class="controls">
@@ -784,7 +784,7 @@ u = −<span style="color:#6366f1">K</span>x + r                           <span
       <strong>Goal:</strong> Spin wheel at target speed in m/s.<br>
       <strong>Setpoint:</strong> Desired velocity from kinematics<br>
       <strong>Measurement:</strong> Encoder velocity<br><br>
-      <strong>Key trick:</strong> Add <em>feedforward</em> — <code>kF × setpoint</code> — so you start near the right output. Without FF, Ki winds up slowly and response is sluggish.
+      <strong>Key trick:</strong> Add <em>feedforward</em> — <code>kV × setpoint</code> — so you start near the right output. Without FF, Ki winds up slowly and response is sluggish.
     </div>
   </div>
 
@@ -803,13 +803,13 @@ steerMotor.set(steerOutput);
 
 <span class="c">// ── DRIVE LOOP ─────────────────────────────────────────────</span>
 double measuredVel = driveEncoder.getVelocity();          <span class="c">// m/s</span>
-double driveFF     = kF * targetVelocity;                 <span class="c">// feedforward</span>
+double driveFF     = kV * targetVelocity;                 <span class="c">// feedforward</span>
 double driveFB     = drivePID.calculate(measuredVel, targetVelocity);
 driveMotor.setVoltage(driveFF + driveFB);
 
 <span class="c">// Starting gains (Falcon500 / Kraken x60):</span>
 <span class="c">// Steer: Kp=0.5   Ki=0     Kd=0.02   (tune in Phoenix Tuner X)</span>
-<span class="c">// Drive: Kp=0.05  Ki=0     Kd=0       kF = 12V ÷ max_free_speed_rps</span></pre>
+<span class="c">// Drive: Kp=0.05  Ki=0     Kd=0       kV ≈ 12 V ÷ max_free_speed</span></pre>
     </div>
   </div>
 
@@ -828,13 +828,13 @@ steerMotor.set(steerOutput);
 
 <span class="c">// ── DRIVE LOOP ─────────────────────────────────────────────</span>
 double measuredVel = driveEncoder.getVelocity();          <span class="c">// m/s</span>
-double driveFF     = kF * targetVelocity;                 <span class="c">// feedforward</span>
+double driveFF     = kV * targetVelocity;                 <span class="c">// feedforward</span>
 double driveFB     = drivePID.calculate(measuredVel, targetVelocity);
 driveMotor.setVoltage(driveFF + driveFB);
 
 <span class="c">// Starting gains (Falcon500 / Kraken x60):</span>
 <span class="c">// Steer: Kp=0.5   Ki=0     Kd=0.02   (tune in Phoenix Tuner X)</span>
-<span class="c">// Drive: Kp=0.05  Ki=0     Kd=0       kF = 12V ÷ max_free_speed_rps</span></pre>
+<span class="c">// Drive: Kp=0.05  Ki=0     Kd=0       kV ≈ 12 V ÷ max_free_speed</span></pre>
     </div>
     <div class="v3-note">Same math as v2. Only the context changes: a v3 drivetrain <code>Mechanism</code> runs a command that calls the module every loop. <code>MathUtil.inputModulus</code> is in alpha-8 (<code>org.wpilib.math.util.MathUtil</code>); the CANcoder and motor calls are not checked against 2027 vendor libraries.</div>
   </div>

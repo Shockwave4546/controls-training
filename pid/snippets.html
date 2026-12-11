@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WPILib Code Snippets — Team 4546</title>
+<title>PID Code Snippets — Team 4546 Dover Shockwave Robotics</title>
 <style>
 :root{--red:#dc2626;--blue:#3b82f6;--blue-dark:#1d4ed8;--green:#10b981;--amber:#f59e0b;--purple:#8b5cf6;--orange:#f97316;--border:#e5e7eb;--bg2:#f9fafb;--bg3:#f3f4f6}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -72,7 +72,7 @@ body[data-cmd="v3"] .v2-only{display:none}
 <a class="hublink" href="../index.html">← All training guides</a>
 
 <header class="page-head" style="max-width:860px">
-  <p class="sub">Dover Shockwave Robotics · Training demo</p>
+  <p class="sub">Dover Shockwave Robotics · Controls training</p>
   <h1>PID code snippets</h1>
 </header>
 
@@ -467,7 +467,7 @@ current = next;   <span class="c">// the next call continues from here</span></p
 <span class="c">// ── Constants ─────────────────────────────────────────────</span>
 <span class="k">static final double</span> STEER_KP = 0.5, STEER_KI = 0, STEER_KD = 0.02;
 <span class="k">static final double</span> DRIVE_KP = 0.05, DRIVE_KI = 0, DRIVE_KD = 0;
-<span class="k">static final double</span> DRIVE_KF = 0.222; <span class="c">// 12V / max_free_speed_rps</span>
+<span class="k">static final double</span> DRIVE_KV = 2.4; <span class="c">// volts per (m/s): 12 V ÷ 5.0 m/s max wheel speed (example; SysId gives the real value)</span>
 
 <span class="c">// ── PID controllers ───────────────────────────────────────</span>
 PIDController steerPID = <span class="k">new</span> PIDController(STEER_KP, STEER_KI, STEER_KD);
@@ -489,7 +489,7 @@ steerPID.setTolerance(0.5);  <span class="c">// degrees</span>
 
     <span class="c">// Drive PID + FF — velocity control</span>
     <span class="k">double</span> measuredVelocity = getDriveVelocityMPS();  <span class="c">// m/s</span>
-    <span class="k">double</span> ff = DRIVE_KF * state.speedMetersPerSecond;
+    <span class="k">double</span> ff = DRIVE_KV * state.speedMetersPerSecond;
     <span class="k">double</span> fb = drivePID.calculate(measuredVelocity,
                                     state.speedMetersPerSecond);
     driveMotor.setVoltage(ff + fb);
@@ -510,7 +510,7 @@ steerPID.setTolerance(0.5);  <span class="c">// degrees</span>
     <span class="c">// ── Constants ─────────────────────────────────────────────</span>
     <span class="k">static</span> <span class="k">final</span> <span class="k">double</span> STEER_KP = 0.5, STEER_KI = 0, STEER_KD = 0.02;
     <span class="k">static</span> <span class="k">final</span> <span class="k">double</span> DRIVE_KP = 0.05, DRIVE_KI = 0, DRIVE_KD = 0;
-    <span class="k">static</span> <span class="k">final</span> <span class="k">double</span> DRIVE_KF = 0.222; <span class="c">// 12V / max_free_speed_rps</span>
+    <span class="k">static</span> <span class="k">final</span> <span class="k">double</span> DRIVE_KV = 2.4; <span class="c">// volts per (m/s): 12 V ÷ 5.0 m/s max wheel speed (example; SysId gives the real value)</span>
 
     <span class="c">// ── PID controllers ───────────────────────────────────────</span>
     <span class="k">private</span> <span class="k">final</span> PIDController steerPID = <span class="k">new</span> PIDController(STEER_KP, STEER_KI, STEER_KD);
@@ -533,7 +533,7 @@ steerPID.setTolerance(0.5);  <span class="c">// degrees</span>
 
         <span class="c">// Drive PID + FF — velocity control</span>
         <span class="k">double</span> measuredVelocity = getDriveVelocityMPS();  <span class="c">// m/s</span>
-        <span class="k">double</span> ff = DRIVE_KF * state.velocity;
+        <span class="k">double</span> ff = DRIVE_KV * state.velocity;
         <span class="k">double</span> fb = drivePID.calculate(measuredVelocity, state.velocity);
         driveMotor.setVoltage(ff + fb);
     }
@@ -542,7 +542,7 @@ steerPID.setTolerance(0.5);  <span class="c">// degrees</span>
   </div>
   <div class="v3-note v3-only"><strong>Command v3:</strong> only the 2027 names change. The module itself has no command code: your drivetrain mechanism calls <code>setDesiredVelocity</code> from its command every loop. <code>SwerveModuleVelocity.optimize(angle)</code> returns the optimized value, so assign it back. The CANcoder and motor calls are copied from v2 and not checked against 2027 vendor libraries.</div>
   <div class="snip-notes">
-    <strong>Tuning starting points:</strong> Steer: <code>Kp=0.5, Ki=0, Kd=0.02</code>. Drive: <code>Kp=0.05, Ki=0, Kd=0</code>, <code>kF = 12V ÷ max_RPM × (60 / gearRatio × wheelCircumference)</code>. Always tune in Phoenix Tuner X or Shuffleboard with live graphs.
+    <strong>Tuning starting points:</strong> Steer: <code>Kp=0.5, Ki=0, Kd=0.02</code>. Drive: <code>Kp=0.05, Ki=0, Kd=0</code>, <code>kV ≈ 12 V ÷ the wheel's maximum speed in m/s</code> (or the value from SysId). Always tune in Phoenix Tuner X or Shuffleboard with live graphs.
     <br><strong>Note:</strong> <code>SwerveModuleState.optimize()</code> prevents the module from spinning more than 90° by reversing drive direction — don't skip this!
   </div>
 </div>
