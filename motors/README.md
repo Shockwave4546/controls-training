@@ -39,6 +39,7 @@ Everything is in `index.html`: styles first, then one `<section>` per tab, then 
 | Gearbox stacking verdicts and ratings | `function stack(` and `const RATE=` |
 | kV check calculator | `function kvCheck(` |
 | Source links and AI credit | end of `<main>` |
+| Light/dark button | `.theme-toggle` in the styles and the first `<script>` in `<head>` |
 
 Motor entries are `[id, name, vendor, dyno]`. Each data set is
 `[free speed RPM, stall torque Nm, stall current A, free current A]` at 12 V.

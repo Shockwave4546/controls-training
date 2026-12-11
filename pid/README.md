@@ -14,6 +14,7 @@ An interactive, self-contained web guide teaching PID control theory and FRC rob
 | `exercises.html` | Practice problems with answers (6 sections) |
 | `snippets.html` | WPILib Java code snippets — copy-paste ready, with a Command v2 / v3 switch |
 | `theme.css`, `theme.js` | Shared colors and the light/dark button (not used by the printed worksheet) |
+| `vendor/chart.umd.js` | Chart.js 4.4.1, bundled so the simulator works offline (see `vendor/README.md`) |
 
 ---
 
@@ -22,7 +23,7 @@ An interactive, self-contained web guide teaching PID control theory and FRC rob
 The web address for this guide is not decided yet (it is moving), so no address is written
 here or on the printed worksheet. Once it is set, add it to the top-level `README.md`.
 
-- **Offline / competition:** open any `.html` file directly in a browser (no internet needed, except the simulator chart, which loads Chart.js from a CDN)
+- **Offline / competition:** open any `.html` file directly in a browser. No internet needed, including the simulator chart (Chart.js is bundled in `vendor/`)
 - **Pit laptop:** put the folder on a USB drive and run `python -m http.server 8080` for local network access
 
 ---
@@ -41,15 +42,15 @@ All files are plain HTML/CSS/JavaScript — no build tools, no framework.
 ## 🛠 Tech Stack
 
 - Pure HTML5 / CSS3 / Vanilla JavaScript
-- [Chart.js 4.4.1](https://www.chartjs.org/) — loaded from cdnjs CDN
+- [Chart.js 4.4.1](https://www.chartjs.org/) — bundled in `vendor/chart.umd.js` (MIT License), so no internet is needed
 - No build tools, no npm, no framework — just open and go
 
 ---
 
 ## 📄 License
 
-Free to use, share, and modify for FRC educational purposes.  
-Built for **Team 4546 · Dover Shockwave Robotics** · Dover, NH
+MIT License, see `LICENSE` here and in the project root. Free to use, share, and modify for FRC educational purposes.  
+Built for **Team 4546 · Dover Shockwave Robotics** · Dover, NH. The bundled Chart.js keeps its own MIT notice at the top of `vendor/chart.umd.js`.
 
 *"Ctrl + F, PID" — good luck at competition.*
 
@@ -66,5 +67,5 @@ Reviewed by: _pending_
 
 `theme.css` holds the colors shared by all four pages. It matches the Motors guide: light by
 default, dark when the system is set to dark. Add `data-theme="dark"` or `data-theme="light"` to
-the `<html>` tag to force one. The worksheet stays white on purpose, because it is printed.
+the `<html>` tag to force one. `theme.js` adds a light/dark button to each page and keeps the choice for the tab and the device. The worksheet stays white and has no button, because it is printed.
 
