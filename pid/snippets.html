@@ -53,9 +53,6 @@ body{font-family:ui-sans-serif,system-ui,sans-serif;font-size:15px;color:#111827
 .section-divider{margin:32px 0 16px;display:flex;align-items:center;gap:12px}
 .section-divider h2{font-size:17px;font-weight:600;white-space:nowrap}
 .section-divider::after{content:'';flex:1;height:1px;background:var(--border)}
-footer{background:var(--bg3);border-top:1px solid var(--border);padding:16px 32px;font-size:12px;color:#9ca3af;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:40px}
-footer a{color:#9ca3af;text-decoration:none}
-footer a:hover{color:#374151}
 @media(max-width:560px){.container{padding:20px 14px}.site-header{padding:14px 16px}}
 
 /* Command v2 / v3 switch */
@@ -741,13 +738,22 @@ PhotonPoseEstimator photonPoseEstimator = <span class="k">new</span> PhotonPoseE
 
 <p class="ai-credit" id="aicredit">Claude, an AI assistant made by Anthropic, researched and collected the information, and drafted this guide, including its text, diagrams and code. Shockwave mentors chose the topics, content and material, structure, format, visual style and interactive features, and review the guide before it is used with students.</p>
 
-<footer>
-  <span>Team 4546 · Dover Shockwave Robotics · WPILib Code Snippets</span>
-  <span>
-    <a href="index.html">← Interactive Guide</a> &nbsp;|&nbsp;
-    <a href="worksheet.html">Tuning Worksheet</a> &nbsp;|&nbsp;
-    <a href="exercises.html">Practice Problems</a>
-  </span>
+<footer class="site-foot">
+  <div class="foot-in" style="max-width:860px">
+    <div class="foot-id"><b>Dover Shockwave Robotics</b><span>Team 4546 · Controls training · PID control</span></div>
+    <div class="foot-nav">
+      <nav class="foot-group" aria-label="Pages in this guide">
+        <a class="foot-btn" href="index.html">Interactive guide</a>
+        <a class="foot-btn" href="worksheet.html">Tuning worksheet</a>
+        <a class="foot-btn" href="exercises.html">Practice problems</a>
+        <a class="foot-btn" href="snippets.html" aria-current="page">Code snippets</a>
+      </nav>
+      <nav class="foot-group" aria-label="Other guides">
+        <a class="foot-btn" href="../motors/index.html">← Motors and gears</a>
+        <a class="foot-btn" href="../index.html">All guides</a>
+      </nav>
+    </div>
+  </div>
 </footer>
 
 <script>

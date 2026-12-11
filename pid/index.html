@@ -135,11 +135,6 @@ h3{font-size:16px;font-weight:600;margin:22px 0 10px}
 /* ── Chart wrapper ── */
 .chart-wrap{position:relative;width:100%;height:280px;margin-top:6px}
 
-/* ── Footer ── */
-.site-footer{background:var(--bg3);border-top:1px solid var(--border);padding:20px 32px;font-size:12px;color:var(--text3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:40px}
-.footer-links{display:flex;gap:16px}
-.footer-links a{color:var(--text3);text-decoration:none}
-.footer-links a:hover{color:var(--text)}
 
 @media(max-width:600px){
   .card-grid,.term-grid,.two-col{grid-template-columns:1fr}
@@ -857,12 +852,21 @@ public class Drive implements Mechanism {
 
 <p class="ai-credit" id="aicredit">Claude, an AI assistant made by Anthropic, researched and collected the information, and drafted this guide, including its text, diagrams and code. Shockwave mentors chose the topics, content and material, structure, format, visual style and interactive features, and review the guide before it is used with students.</p>
 
-<footer class="site-footer">
-  <div>Team 4546 · Dover Shockwave Robotics · Dover, NH</div>
-  <div class="footer-links">
-    <a href="worksheet.html">Tuning Worksheet</a>
-    <a href="exercises.html">Practice Problems</a>
-    <a href="snippets.html">Code Snippets</a>
+<footer class="site-foot">
+  <div class="foot-in" style="max-width:920px">
+    <div class="foot-id"><b>Dover Shockwave Robotics</b><span>Team 4546 · Controls training · PID control</span></div>
+    <div class="foot-nav">
+      <nav class="foot-group" aria-label="Pages in this guide">
+        <a class="foot-btn" href="index.html" aria-current="page">Interactive guide</a>
+        <a class="foot-btn" href="worksheet.html">Tuning worksheet</a>
+        <a class="foot-btn" href="exercises.html">Practice problems</a>
+        <a class="foot-btn" href="snippets.html">Code snippets</a>
+      </nav>
+      <nav class="foot-group" aria-label="Other guides">
+        <a class="foot-btn" href="../motors/index.html">← Motors and gears</a>
+        <a class="foot-btn" href="../index.html">All guides</a>
+      </nav>
+    </div>
   </div>
 </footer>
 

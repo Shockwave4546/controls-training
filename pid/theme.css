@@ -124,10 +124,19 @@ td{border-color:var(--border)}
 .code-block,.calc-box{background:var(--code-bg);border:1px solid var(--border)}
 .code-block pre{color:#e2e8f0}
 
-/* ── Footer: readable in both themes ── */
-footer,.site-footer{background:var(--bg2);border-top:1px solid var(--border);color:var(--text2)}
-footer a,.footer-links a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
-footer a:hover,.footer-links a:hover{color:var(--text)}
+/* ── Footer: same on every guide (see also motors/index.html) ── */
+.site-foot{margin-top:40px;padding:20px 24px;background:var(--bg2);border-top:1px solid var(--border);color:var(--text2)}
+.foot-in{margin:0 auto;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
+.foot-id{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.4;color:var(--text2)}
+.foot-id b{font-size:14px;color:var(--text)}
+.foot-nav{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.foot-group{display:flex;flex-wrap:wrap;gap:8px}
+.foot-group + .foot-group{padding-left:22px;border-left:1px solid var(--border)}
+.foot-btn{display:inline-block;font-size:13px;line-height:1;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text);text-decoration:none;white-space:nowrap}
+.foot-btn:hover{border-color:var(--accent);color:var(--accent)}
+.foot-btn[aria-current=page]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+@media(max-width:700px){.foot-group + .foot-group{padding-left:0;border-left:0}}
+@media print{.site-foot .foot-nav{display:none}}
 .ai-credit{max-width:920px;margin:28px auto 0;padding:12px 24px 0;border-top:1px solid var(--border);font-size:13px;line-height:1.6;color:var(--text2)}
 
 /* Room for the language label above the first line of code */

@@ -32,6 +32,14 @@ math{font-size:1.1em}.eq{display:flex;flex-wrap:wrap;justify-content:center;alig
 .theme-toggle:hover{filter:brightness(.96)}.theme-toggle.inline{position:static}
 @media print{.theme-toggle{display:none}}
 main{position:relative}
+.site-foot{margin-top:24px;padding:20px 16px;background:var(--card);border-top:1px solid var(--line)}
+.foot-in{max-width:1060px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
+.foot-id{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.4;color:var(--sub)}.foot-id b{font-size:14px;color:var(--ink)}
+.foot-nav{display:flex;flex-wrap:wrap;gap:8px}
+.foot-btn{display:inline-block;font-size:13px;line-height:1;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;white-space:nowrap}
+.foot-btn:hover{border-color:var(--accent);color:var(--accent)}
+.foot-btn.next{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}.foot-btn.next:hover{filter:brightness(1.1);color:var(--bg)}
+@media print{.site-foot .foot-nav{display:none}}
 </style>
 <script>
 /* Light/dark toggle. Follows the system setting until the button is used, then remembers the choice on this device (key "theme"). */
@@ -286,6 +294,15 @@ main{position:relative}
 <p class="sub">Motor data sources: <a href="https://www.revrobotics.com/rev-21-1653/">REV NEO 2.0</a> · <a href="https://www.revrobotics.com/rev-21-1652/">NEO Vortex</a> · <a href="https://www.revrobotics.com/content/docs/REV-21-1651-DS.pdf">NEO 550</a> · <a href="https://docs.wcproducts.com/welcome/frc-build-system/electronics-and-pneumatics/brushless-motors">Kraken X60 and X44</a> · <a href="https://www.thethriftybot.com/products/pulsar-775">Pulsar 775</a> · <a href="https://reca.lc/motors">ReCalc (CIM, 775pro, RedLine, dyno set)</a>. Collected December 2026.</p>
 <p class="sub" id="aicredit" style="border-top:1px solid var(--line);padding-top:10px">Claude, an AI assistant made by Anthropic, researched and collected the motor data and information, and drafted this guide, including its text, diagrams and calculators. Shockwave mentors chose the topics, content and material, structure, format, visual style and interactive features, and review the guide before it is used with students.</p>
 </main>
+<footer class="site-foot">
+  <div class="foot-in">
+    <div class="foot-id"><b>Dover Shockwave Robotics</b><span>Team 4546 · Controls training · Motors and gears</span></div>
+    <nav class="foot-nav" aria-label="Other guides">
+      <a class="foot-btn" href="../index.html">← All guides</a>
+      <a class="foot-btn next" href="../pid/index.html">Next: PID control →</a>
+    </nav>
+  </div>
+</footer>
 <script>
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg', TAU=Math.PI*2;
 function el(p,tag,a={},txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
