@@ -123,6 +123,25 @@ h3{font-size:16px;font-weight:600;margin:22px 0 10px}
 .callout-amber{border-color:var(--amber);background:var(--amber-light)}
 .callout-amber .callout-title{color:var(--amber-dark)}
 
+/* ── Feedforward terms ── */
+.term-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.term-ks{border-color:var(--purple);background:var(--purple-light)}.term-ks .term-letter,.term-ks .term-name{color:var(--purple-dark)}
+.term-kv{border-color:var(--blue);background:var(--blue-light)}.term-kv .term-letter,.term-kv .term-name{color:var(--blue-dark)}
+.term-kg{border-color:var(--green);background:var(--green-light)}.term-kg .term-letter,.term-kg .term-name{color:var(--green-dark)}
+.term-ka{border-color:var(--amber);background:var(--amber-light)}.term-ka .term-letter,.term-ka .term-name{color:var(--amber-dark)}
+.sim-head{font-size:15px;font-weight:600;margin:26px 0 4px}
+.sim-note{font-size:12.5px;color:var(--text2);line-height:1.7;margin-bottom:12px;max-width:720px}
+select{font:inherit;font-size:12.5px;padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.ff-bars{margin:6px 0 4px}
+.ff-row{display:grid;grid-template-columns:110px 1fr 84px;gap:10px;align-items:center;font-size:12.5px;margin:5px 0}
+.ff-name{font-family:ui-monospace,monospace;color:var(--text2)}
+.ff-track{display:flex;height:14px;background:var(--bg3);border-radius:7px;overflow:hidden}
+.ff-fill{display:block;height:100%;border-radius:7px;min-width:0}
+.ff-val{font-family:ui-monospace,monospace;text-align:right;color:var(--text)}
+.ff-total{border-top:1px solid var(--border);padding-top:7px;font-weight:600}
+.order-list{margin:8px 0 0 22px;font-size:13.5px;line-height:1.8;color:var(--text2);max-width:720px}
+.order-list li{margin:6px 0}
+
 /* ── Two-col ── */
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 
@@ -137,7 +156,8 @@ h3{font-size:16px;font-weight:600;margin:22px 0 10px}
 
 
 @media(max-width:600px){
-  .card-grid,.term-grid,.two-col{grid-template-columns:1fr}
+  .card-grid,.term-grid,.term-grid.four,.two-col{grid-template-columns:1fr}
+  .ff-row{grid-template-columns:84px 1fr 70px}
   .metrics-row{grid-template-columns:1fr 1fr}
   .container{padding:24px 16px}
   .site-header{padding:16px}
@@ -167,11 +187,13 @@ body[data-cmd="v3"] .v2-only{display:none}
 
 <nav class="sticky-nav" id="main-nav">
   <a href="#s1" class="active">① Overview</a>
-  <a href="#s2">② P · I · D</a>
-  <a href="#s3">③ Simulator</a>
-  <a href="#s4">④ Swerve Drive</a>
-  <a href="#s5">⑤ Arm Control</a>
-  <a href="#s6">⑥ Vision Swerve</a>
+  <a href="#ff">② Feedforward</a>
+  <a href="#s2">③ P · I · D</a>
+  <a href="#s3">④ Simulator</a>
+  <a href="#mp">⑤ Motion Profiles</a>
+  <a href="#s4">⑥ Swerve Drive</a>
+  <a href="#s5">⑦ Arm Control</a>
+  <a href="#s6">⑧ Vision Swerve</a>
 </nav>
 
 <main class="container">
@@ -258,6 +280,229 @@ body[data-cmd="v3"] .v2-only{display:none}
       <div style="font-size:13px;line-height:1.6;margin-top:4px">What goes to the motor — a voltage, duty cycle %, or speed command. PID computes this <em>every 20ms</em> in FRC.</div>
     </div>
   </div>
+
+  <div class="callout callout-green">
+    <div class="callout-title">PID is half of the story</div>
+    On a real FRC mechanism, PID is the <em>correction</em> half. The other half is <strong>feedforward</strong>: the voltage you can predict (friction, speed, gravity, acceleration) before any error exists. Good teams use both, and the next section shows why.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION — FEEDFORWARD
+═══════════════════════════════════════════════ -->
+<section class="section" id="ff">
+  <h2>Feedforward — Predict First, Then Correct</h2>
+  <p class="section-intro">In FRC, PID alone is never enough. A PID loop can only react <em>after</em> an error shows up. But you already know a lot ahead of time: how much voltage it takes to get past friction, to reach a speed, to hold an arm up, to speed up. <strong>Feedforward</strong> adds that known voltage up front. <strong>Feedback (PID)</strong> then only cleans up what the prediction missed.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label">Feedforward = the prediction</div>
+      "I know this mechanism. To go 1 m/s it needs about 2 V." It uses a model and the <em>target</em>, never the sensor. It is fast and smooth, but it is always a little wrong (friction changes, the battery sags, the load changes).
+    </div>
+    <div class="card">
+      <div class="card-label">Feedback (PID) = the correction</div>
+      "I measured it and it is 0.1 m/s too slow, so add a bit more." It uses the <em>sensor</em>, so it fixes whatever the model got wrong. Alone it is slow to react and needs big gains, which cause oscillation.
+    </div>
+  </div>
+
+  <div class="math-block math-precalc">
+    <div class="math-label">The whole idea in one line</div>
+    <div class="math-body">voltage = <span style="color:var(--green-dark)">feedforward( target velocity, target acceleration )</span> + <span style="color:var(--blue-dark)">PID( target − measured )</span>
+          <span style="color:var(--text3)">↑ does most of the work</span>                    <span style="color:var(--text3)">↑ cleans up the rest</span></div>
+  </div>
+
+  <h3>The Four Gains: kS, kV, kG, kA</h3>
+  <p class="section-intro" style="margin-bottom:12px">Each one is a number of <strong>volts</strong> for one thing the mechanism has to overcome. Add up the ones that apply and you have the feedforward voltage.</p>
+
+  <div class="term-grid four">
+    <div class="term-card term-ks">
+      <div class="term-letter">kS</div>
+      <div class="term-name">Static friction</div>
+      <div class="term-body">The voltage needed just to get moving. Below it, nothing happens. It always pushes the same way as the motion, so it flips sign with direction: <code>kS·sgn(v)</code>.<br><br>Unit: <strong>volts</strong>.<br>Think: a heavy box that will not budge until you push hard enough.</div>
+    </div>
+    <div class="term-card term-kv">
+      <div class="term-letter">kV</div>
+      <div class="term-name">Velocity</div>
+      <div class="term-body">Volts for each unit of speed. Twice as fast needs about twice the voltage. For a moving mechanism this is usually the biggest piece: <code>kV·v</code>.<br><br>Unit: <strong>V per (m/s)</strong> or V per (rad/s).<br>Besides the motor's own back-voltage, it also covers friction that grows with speed (drag). Rough guess: 12 V ÷ free speed. The kV check in the <a href="../motors/index.html">Motors guide</a> does this.</div>
+    </div>
+    <div class="term-card term-kg">
+      <div class="term-letter">kG</div>
+      <div class="term-name">Gravity</div>
+      <div class="term-body">Volts to hold the load up against gravity. Elevator: a constant <code>kG</code>. Arm: <code>kG·cos(θ)</code>, biggest when horizontal (0°), zero when straight up (90°).<br><br>Unit: <strong>volts</strong>.<br>Flywheels and drivetrains: kG = 0.</div>
+    </div>
+    <div class="term-card term-ka">
+      <div class="term-letter">kA</div>
+      <div class="term-name">Acceleration</div>
+      <div class="term-body">Extra volts to <em>change</em> speed: <code>kA·a</code>. Heavier mechanisms need more. It is zero at steady speed and matters most when you speed up or slow down quickly, such as in a motion profile.<br><br>Unit: <strong>V per (m/s²)</strong>.</div>
+    </div>
+  </div>
+
+  <div class="math-block math-calc">
+    <div class="math-label">The full formulas (what WPILib computes)</div>
+    <div class="math-body">Flywheel / drive:   V = kS·sgn(v) + kV·v + kA·a
+Elevator:           V = kS·sgn(v) + kG + kV·v + kA·a
+Arm:                V = kS·sgn(v) + kG·cos(θ) + kV·v + kA·a</div>
+  </div>
+
+    <h3>Velocity Control vs. Position Control</h3>
+  <p class="section-intro" style="margin-bottom:12px">Feedforward needs a target velocity (and acceleration) to plug into the equation. Where that comes from depends on what you are trying to do, and it changes how the whole controller looks.</p>
+  <table class="data-table">
+    <thead><tr><th></th><th>Velocity control</th><th>Position control</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Goal</strong></td><td>Reach a speed and <em>hold</em> it (shooter, roller, drive wheel)</td><td>Get to a place and <em>stay</em> there (elevator, arm, turret)</td></tr>
+      <tr><td><strong>Setpoint is…</strong></td><td>a speed, so the velocity for the equation is right there</td><td>a position, so there is no velocity in it. At the goal the target velocity is 0</td></tr>
+      <tr><td><strong>What feedforward gives</strong></td><td>Almost the whole answer: <code>kS·sgn(v) + kV·v</code> for the target speed</td><td>Mostly <code>kG</code> (gravity) when holding. The moving terms need a plan</td></tr>
+      <tr><td><strong>Acceleration (kA)</strong></td><td>Only matters when the target speed changes, such as spin-up. It can come from the change between two speed setpoints, and it is often left out</td><td>Matters while moving, but you only know it if the target moves smoothly, so use a motion profile</td></tr>
+      <tr><td><strong>What PID adds</strong></td><td>A small Kp for disturbances: a ball entering the shooter, battery sag. Kd and Ki are rarely needed</td><td>More: position error builds up as the mechanism moves, so Kp (and often Kd) matter, and static friction can leave a small gap near the goal</td></tr>
+      <tr><td><strong>What "good" looks like</strong></td><td>Reaches the speed quickly and stays within a tolerance, shot after shot</td><td>Arrives smoothly without overshoot, holds the position, and does not slam into the end of travel</td></tr>
+    </tbody>
+  </table>
+  <div class="callout callout-purple">
+    <div class="callout-title">Why this matters</div>
+    Velocity control is the easy case: the setpoint <em>is</em> the velocity, so feedforward alone gets close and PID just trims it. Position control has to <em>make up</em> a velocity and acceleration to feed in, and that is exactly what a motion profile does. That is why this guide covers profiles in their own section after the simulator.
+  </div>
+
+  <h3>Worked Example: A Flywheel and an Elevator</h3>
+  <p class="section-intro" style="margin-bottom:12px">Two simulated mechanisms, each with a <em>fixed, true</em> behavior. You choose the gains you give the controller. The presets run in teaching order, so click through them one at a time and read the message under each chart. The numbers are made up for teaching, not from a real robot.</p>
+
+  <h4 class="sim-head">A · Velocity control: a flywheel</h4>
+  <p class="sim-note">Goal: spin up to 80 rad/s and hold it. At 2.5 s a ball loads the wheel for 0.2 s. True gains: kS 0.30 V, kV 0.120 V per rad/s, kA 0.05. 12 V maximum.</p>
+  <div class="controls">
+    <div class="preset-row">
+      <button class="preset-btn" onclick="vcPreset({ff:0,kp:.1,kv:.12})">1 · PID only, Kp 0.1</button>
+      <button class="preset-btn" onclick="vcPreset({ff:0,kp:.5,kv:.12})">2 · PID only, Kp 0.5</button>
+      <button class="preset-btn" onclick="vcPreset({ff:1,kp:0,kv:.12})">3 · Feedforward only</button>
+      <button class="preset-btn" onclick="vcPreset({ff:1,kp:0,kv:.102})">4 · FF with kV 15% low</button>
+      <button class="preset-btn" onclick="vcPreset({ff:1,kp:.3,kv:.102})">5 · Same, plus Kp 0.3 ✓</button>
+    </div>
+    <div class="gain-row" style="gap:18px;flex-wrap:wrap">
+      <label style="font-family:inherit;font-weight:500"><input type="checkbox" id="vc-ff" checked onchange="vcSim()"> Use feedforward (kS·sgn(v) + kV·v)</label>
+    </div>
+    <div class="gain-row"><label style="color:var(--blue-dark)">Kp</label><input type="range" min="0" max="1" step=".02" value="0" id="vc-kp" oninput="vcSim()"><span class="gain-val" id="vc-kp-v"></span></div>
+    <div class="gain-row"><label style="color:var(--blue-dark)">kV</label><input type="range" min="0" max=".2" step=".002" value=".12" id="vc-kv" oninput="vcSim()"><span class="gain-val" id="vc-kv-v"></span></div>
+  </div>
+  <div class="metrics-row">
+    <div class="metric"><div class="metric-label">Spin-up time (within 5%)</div><div class="metric-val" id="vc-m-t">—</div></div>
+    <div class="metric"><div class="metric-label">Dip when the ball hits</div><div class="metric-val" id="vc-m-dip">—</div></div>
+    <div class="metric"><div class="metric-label">Speed error at the end</div><div class="metric-val" id="vc-m-fin">—</div></div>
+  </div>
+  <div class="legend">
+    <span class="legend-item"><span class="legend-line" style="background:#10b981"></span>Target speed</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:#6366f1"></span>Actual speed</span>
+    <span class="legend-item"><span class="legend-line" style="background:#f59e0b"></span>Voltage (right axis)</span>
+  </div>
+  <div class="chart-wrap"><canvas id="vcChart"></canvas></div>
+  <div class="insight-box" id="vc-insight"></div>
+
+  <h4 class="sim-head">B · Position control: an elevator</h4>
+  <p class="sim-note">Goal: lift the carriage 1.0 m and hold it. True gains: kS 0.10 V, kG 0.50 V, kV 1.80 V·s/m, kA 1.00 V·s²/m. 12 V maximum. When feedforward is "full", kS and kA are the true values and you choose kG and kV.</p>
+  <div class="controls">
+    <div class="preset-row">
+      <button class="preset-btn" onclick="pcPreset({ff:0,prof:0,kp:4,kg:.5,kv:1.8})">1 · Kp only, step</button>
+      <button class="preset-btn" onclick="pcPreset({ff:1,prof:0,kp:4,kg:.5,kv:1.8})">2 · Add kG, step</button>
+      <button class="preset-btn" onclick="pcPreset({ff:1,prof:1,kp:4,kg:.5,kv:1.8})">3 · kG + profile</button>
+      <button class="preset-btn" onclick="pcPreset({ff:2,prof:1,kp:0,kg:.5,kv:1.8})">4 · Full FF + profile, no PID</button>
+      <button class="preset-btn" onclick="pcPreset({ff:2,prof:1,kp:0,kg:.4,kv:1.5})">5 · Same, kG and kV a bit low</button>
+      <button class="preset-btn" onclick="pcPreset({ff:2,prof:1,kp:8,kg:.4,kv:1.5})">6 · Same, plus Kp ✓</button>
+    </div>
+    <div class="gain-row" style="gap:18px;flex-wrap:wrap">
+      <label style="font-family:inherit;font-weight:500">Feedforward
+        <select id="pc-ff" onchange="pcSim()"><option value="0">none</option><option value="1">kG only (hold)</option><option value="2" selected>full (kS, kG, kV, kA)</option></select></label>
+      <label style="font-family:inherit;font-weight:500"><input type="checkbox" id="pc-prof" checked onchange="pcSim()"> Use motion profile</label>
+    </div>
+    <div class="gain-row"><label style="color:var(--blue-dark)">Kp</label><input type="range" min="0" max="20" step=".5" value="0" id="pc-kp" oninput="pcSim()"><span class="gain-val" id="pc-kp-v"></span></div>
+    <div class="gain-row"><label style="color:var(--green-dark)">kG</label><input type="range" min="0" max="1" step=".02" value=".5" id="pc-kg" oninput="pcSim()"><span class="gain-val" id="pc-kg-v"></span></div>
+    <div class="gain-row"><label style="color:var(--blue-dark)">kV</label><input type="range" min="0" max="3" step=".05" value="1.8" id="pc-kv" oninput="pcSim()"><span class="gain-val" id="pc-kv-v"></span></div>
+  </div>
+  <div class="metrics-row">
+    <div class="metric"><div class="metric-label">Biggest error</div><div class="metric-val" id="pc-m-err">—</div></div>
+    <div class="metric"><div class="metric-label">Peak voltage</div><div class="metric-val" id="pc-m-v">—</div></div>
+    <div class="metric"><div class="metric-label">Final error (holding)</div><div class="metric-val" id="pc-m-fin">—</div></div>
+  </div>
+  <div class="legend">
+    <span class="legend-item"><span class="legend-line" style="background:#10b981"></span>Target position</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:#6366f1"></span>Actual position</span>
+    <span class="legend-item"><span class="legend-line" style="background:#f59e0b"></span>Voltage (right axis)</span>
+  </div>
+  <div class="chart-wrap"><canvas id="pcChart"></canvas></div>
+  <div class="insight-box" id="pc-insight"></div>
+
+  <div class="callout callout-green">
+    <div class="callout-title">What the two examples show</div>
+    <strong>Flywheel:</strong> the setpoint is a speed, so <code>kS + kV·v</code> predicts almost all of the voltage and a small Kp trims it. A big Kp alone leaves a large error, because P needs an error to make any voltage at all.<br>
+    <strong>Elevator:</strong> even standing still it needs <code>kG</code>. Without it, P has to sag until the error is big enough to hold the carriage up. Moving smoothly needs a plan (the profile) so there is a velocity and acceleration to feed forward.
+  </div>
+
+  <h3>Try It: Feedforward Calculator</h3>
+  <p class="section-intro" style="margin-bottom:10px">Pick the gains and the motion you want. The bars show how many volts each term adds. The example gains are made up, not from a real robot.</p>
+  <div class="controls">
+    <div class="gain-row"><label style="color:var(--purple-dark)">kS</label><input type="range" min="0" max="1" step=".05" value=".3" id="ffc-ks" oninput="ffCalc()"><span class="gain-val" id="ffc-ks-v"></span></div>
+    <div class="gain-row"><label style="color:var(--blue-dark)">kV</label><input type="range" min="0" max="4" step=".1" value="1.8" id="ffc-kv" oninput="ffCalc()"><span class="gain-val" id="ffc-kv-v"></span></div>
+    <div class="gain-row"><label style="color:var(--green-dark)">kG</label><input type="range" min="0" max="2" step=".05" value="0" id="ffc-kg" oninput="ffCalc()"><span class="gain-val" id="ffc-kg-v"></span></div>
+    <div class="gain-row"><label style="color:var(--amber-dark)">kA</label><input type="range" min="0" max="2" step=".05" value="1" id="ffc-ka" oninput="ffCalc()"><span class="gain-val" id="ffc-ka-v"></span></div>
+    <div class="gain-row"><label>v</label><input type="range" min="-2" max="2" step=".1" value="1" id="ffc-v" oninput="ffCalc()"><span class="gain-val" id="ffc-v-v"></span></div>
+    <div class="gain-row"><label>a</label><input type="range" min="-4" max="4" step=".1" value="2" id="ffc-a" oninput="ffCalc()"><span class="gain-val" id="ffc-a-v"></span></div>
+  </div>
+  <div id="ffc-bars" class="ff-bars" aria-live="polite"></div>
+  <div class="insight-box" id="ffc-note"></div>
+
+  <h3>What You See When a Gain Is Wrong</h3>
+  <table class="data-table">
+    <thead><tr><th>Gain</th><th>Too low →</th><th>Too high →</th></tr></thead>
+    <tbody>
+      <tr><td><strong style="color:var(--purple-dark)">kS</strong></td><td>Does not start moving, or lags when it changes direction</td><td>Creeps or buzzes when it should be stopped</td></tr>
+      <tr><td><strong style="color:var(--blue-dark)">kV</strong></td><td>Runs slower than asked; PID has to make up the gap</td><td>Runs faster than asked; PID has to pull it back</td></tr>
+      <tr><td><strong style="color:var(--green-dark)">kG</strong></td><td>Sags or falls when it should hold still</td><td>Drifts upward when it should hold still</td></tr>
+      <tr><td><strong style="color:var(--amber-dark)">kA</strong></td><td>Lags behind the plan while speeding up or slowing down</td><td>Jumps ahead of the plan, jerky starts and stops</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sysid">Measuring Your Gains with SysId</h3>
+  <p class="section-intro" style="margin-bottom:12px">kS cannot be looked up or calculated from a datasheet: it is the friction in <em>your</em> gears, bearings and belts. WPILib's <strong>SysId</strong> (system identification) tool finds it, and kV, kA and kG, by running tests on the real mechanism and fitting the feedforward equation to the data. "Fitting" means a curve-fitting method (such as least-squares regression) picks the gains that make the equation match what the mechanism actually did. The result is a very good estimate, not an exact reading, and real data has noise in it.</p>
+
+  <div class="term-grid">
+    <div class="card"><div class="card-label">① Robot code</div>A <code>SysIdRoutine</code> in your mechanism code sends test voltages to the motors and logs voltage, position and velocity.</div>
+    <div class="card"><div class="card-label">② Run four tests</div>Two kinds of test, each forwards and backwards. Details below.</div>
+    <div class="card"><div class="card-label">③ Get the log</div>Copy the log file off the roboRIO with WPILib's DataLogTool, then load it into the SysId app on your computer.</div>
+  </div>
+
+  <table class="data-table">
+    <thead><tr><th>Test</th><th>What the mechanism does</th><th>What it mainly shows</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Quasistatic</strong></td><td>Voltage is ramped up slowly (the default ramp is 1 V per second), so acceleration stays tiny and the voltage that is left over is all about friction and speed</td><td>kS and kV. The line of voltage vs. speed crosses the voltage axis at kS</td></tr>
+      <tr><td><strong>Dynamic</strong></td><td>A constant step voltage is applied (the default is 7 V), so the mechanism speeds up and you can see how fast</td><td>kA, which is how strongly the voltage changes the speed</td></tr>
+    </tbody>
+  </table>
+
+  <h4 class="sim-head">SysId for each kind of mechanism</h4>
+  <table class="data-table">
+    <thead><tr><th>Mechanism</th><th>SysId analysis</th><th>Gains you get</th><th>Things to know</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Flywheel, turret, horizontal slider</strong></td><td>Simple motor</td><td>kS, kV, kA</td><td>No gravity load, so no kG</td></tr>
+      <tr><td><strong>Elevator</strong></td><td>Elevator</td><td>kS, kG, kV, kA</td><td>kG is a constant that holds the carriage up. It will move through its travel during the tests</td></tr>
+      <tr><td><strong>Arm</strong></td><td>Arm</td><td>kS, kG, kV, kA</td><td>kG is multiplied by cos(θ) in the equation. It will swing through its range during the tests</td></tr>
+      <tr><td><strong>Drivetrain</strong></td><td>Same four tests, run on the drive</td><td>Drive feedforward gains</td><td>Needs at least 10 ft of clear floor, ideally close to 20 ft, and cannot be tested on blocks</td></tr>
+    </tbody>
+  </table>
+  <p class="sim-note">For several of these the robot-side code is almost the same. What differs is the analysis SysId uses to read the data. Even a mechanism that does not look like any of them can often be identified with one of them, if you understand its equation.</p>
+
+  <div class="callout callout-orange">
+    <div class="callout-title">Before you run a test</div>
+    SysId only creates voltage commands. <strong>You</strong> must set up the hard or soft limits that keep the mechanism from hitting its ends, and give the drivetrain room. Bind each test to a button that has to be <em>held</em>, so letting go stops it. Only one routine can be in a log: if you test a second mechanism, copy the log off or power-cycle the roboRIO first. Your mentor decides the limits and voltages for your mechanism.
+  </div>
+
+  <h4 class="sim-head">What comes out</h4>
+  <ul class="order-list" style="list-style:disc">
+    <li><strong>Feedforward gains</strong> (kS, kV, kA, and kG where it applies), in the units of your logged data. Use the same units in your code, or the gains will be wrong by a constant factor.</li>
+    <li><strong>Feedback gains:</strong> SysId can also suggest starting P (or P and D) gains. WPILib calls these "educated guesses": a starting point for tuning, not a finished answer. Pick the gain-settings preset that matches your controller (the RIO or a smart motor controller), because the units and loop timing differ.</li>
+  </ul>
+
+  <div class="callout callout-green">
+    <div class="callout-title">Where to read more in the WPILib docs</div>
+    <strong>Advanced Controls → System Identification:</strong> Introduction to System Identification, Creating an Identification Routine, Running the Identification Routine, Loading Data, Viewing Diagnostics, and Analyzing Data.<br>
+    <strong>Advanced Controls → Introduction:</strong> Introduction to DC Motor Feedforward (the equations and what each gain means).<br>
+    A calculator such as ReCalc can estimate kV, kG and kA before the mechanism exists, but kS comes from measuring the real one. Either way, check on the robot: the table above tells you which symptom points at which gain.
+  </div>
 </section>
 
 <!-- ══════════════════════════════════════════════
@@ -265,7 +510,7 @@ body[data-cmd="v3"] .v2-only{display:none}
 ═══════════════════════════════════════════════ -->
 <section class="section" id="s2">
   <h2>P · I · D — The Three Terms</h2>
-  <p class="section-intro">Each term "looks" at the error in a different time direction. <strong>P sees the present</strong>, <strong>I remembers the past</strong>, <strong>D anticipates the future.</strong></p>
+  <p class="section-intro">Each term "looks" at the error in a different time direction. <strong>P sees the present</strong>, <strong>I remembers the past</strong>, <strong>D anticipates the future.</strong> With feedforward doing the predictable part, these three only have to fix the leftover error, which is why their gains can stay small.</p>
 
   <div class="term-grid">
     <div class="term-card term-p">
@@ -333,6 +578,11 @@ u = −<span style="color:#6366f1">K</span>x + r                           <span
       <tr><td><strong style="color:var(--teal)">Kd</strong></td><td>Overshoot on approach, slow settling</td><td>Jerky/twitchy motion, amplifies sensor noise</td></tr>
     </tbody>
   </table>
+
+  <div class="callout callout-amber">
+    <div class="callout-title">Tuning order</div>
+    Feedforward first (kS, kV, kG, kA), then Kp, then Kd if it overshoots, and Ki last. Ki is often not needed at all: a steady offset usually means a feedforward gain is off. The simulator below is a plain position step with no feedforward, so you can see what PID does on its own. <a href="#mp">Motion Profiles</a> adds feedforward.
+  </div>
 </section>
 
 <!-- ══════════════════════════════════════════════
@@ -383,6 +633,80 @@ u = −<span style="color:#6366f1">K</span>x + r                           <span
   </div>
   <div class="chart-wrap"><canvas id="simChart"></canvas></div>
   <div class="insight-box" id="sim-insight"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION — MOTION PROFILES
+═══════════════════════════════════════════════ -->
+<section class="section" id="mp">
+  <h2>Motion Profiles — Plan the Trip</h2>
+  <p class="section-intro">A step setpoint says "be at 2.0 m <em>right now</em>." That asks for infinite acceleration, so the motor maxes out, the mechanism jerks, and wheels slip. A <strong>motion profile</strong> plans the trip instead: how far it should be, how fast it should be going, and how hard it should be speeding up, at every 20 ms, inside limits you choose (max speed, max acceleration).</p>
+
+  <svg viewBox="0 0 560 170" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:640px;margin:14px 0" role="img" aria-label="Trapezoid velocity profile: speed up, cruise, slow down">
+    <line x1="40" y1="130" x2="530" y2="130" stroke="var(--text3)" stroke-width="1.2"/>
+    <line x1="40" y1="20" x2="40" y2="130" stroke="var(--text3)" stroke-width="1.2"/>
+    <polygon points="40,130 150,40 380,40 490,130" fill="var(--blue-light)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="40" y="14" font-size="11" fill="var(--text2)" font-family="system-ui">velocity</text>
+    <text x="500" y="146" font-size="11" fill="var(--text2)" font-family="system-ui">time</text>
+    <text x="95" y="100" text-anchor="middle" font-size="11" fill="var(--text)" font-family="system-ui">① speed up</text>
+    <text x="95" y="114" text-anchor="middle" font-size="10" fill="var(--text3)" font-family="system-ui">a = +max</text>
+    <text x="265" y="76" text-anchor="middle" font-size="11" fill="var(--text)" font-family="system-ui">② cruise</text>
+    <text x="265" y="90" text-anchor="middle" font-size="10" fill="var(--text3)" font-family="system-ui">v = max, a = 0</text>
+    <text x="435" y="100" text-anchor="middle" font-size="11" fill="var(--text)" font-family="system-ui">③ slow down</text>
+    <text x="435" y="114" text-anchor="middle" font-size="10" fill="var(--text3)" font-family="system-ui">a = −max</text>
+    <text x="150" y="32" text-anchor="middle" font-size="10" fill="var(--text3)" font-family="system-ui">max speed</text>
+  </svg>
+
+  <div class="callout callout-purple">
+    <div class="callout-title">Profile + feedforward + feedback</div>
+    The profile gives a <strong>target</strong> position, velocity and acceleration for this instant. Feedforward turns the target velocity and acceleration into volts. PID turns the <em>position error</em> into a small correction.<br>
+    <code>voltage = kS·sgn(v_target) + kV·v_target + kA·a_target + Kp·(pos_target − pos_measured)</code><br>
+    WPILib's <code>TrapezoidProfile</code> makes the plan, and <code>ProfiledPIDController</code> wraps the plan and the PID together. (If the distance is short, the profile never reaches max speed and the trapezoid becomes a triangle.)
+  </div>
+
+  <h3>Try It: Profile Simulator</h3>
+  <p class="section-intro" style="margin-bottom:10px">A mechanism moves 2.0 m. Its <em>true</em> behavior is fixed: kS = 0.30 V, kV = 1.80 V·s/m, kA = 1.00 V·s²/m, 12 V maximum. Change the gains you <em>give</em> the controller and see what happens. The presets show the order to learn it in.</p>
+
+  <div class="controls">
+    <div class="preset-row">
+      <button class="preset-btn" onclick="ffPreset({prof:0,ff:0,kp:4,kv:1.8})">1 · Step + PID</button>
+      <button class="preset-btn" onclick="ffPreset({prof:1,ff:0,kp:4,kv:1.8})">2 · Profile + PID</button>
+      <button class="preset-btn" onclick="ffPreset({prof:1,ff:1,kp:0,kv:1.8})">3 · Profile + FF only</button>
+      <button class="preset-btn" onclick="ffPreset({prof:1,ff:1,kp:0,kv:1.5})">4 · FF with kV 17% low, no PID</button>
+      <button class="preset-btn" onclick="ffPreset({prof:1,ff:1,kp:10,kv:1.5})">5 · Same, plus PID ✓</button>
+    </div>
+    <div class="gain-row" style="gap:18px;flex-wrap:wrap">
+      <label style="font-family:inherit;font-weight:500"><input type="checkbox" id="mp-prof" checked onchange="ffSim()"> Use motion profile</label>
+      <label style="font-family:inherit;font-weight:500"><input type="checkbox" id="mp-ff" checked onchange="ffSim()"> Use feedforward</label>
+    </div>
+    <div class="gain-row"><label style="color:var(--blue-dark)">Kp</label><input type="range" min="0" max="20" step=".5" value="4" id="mp-kp" oninput="ffSim()"><span class="gain-val" id="mp-kp-v"></span></div>
+    <div class="gain-row"><label>Max v</label><input type="range" min=".5" max="2.5" step=".1" value="1.5" id="mp-vmax" oninput="ffSim()"><span class="gain-val" id="mp-vmax-v"></span></div>
+    <div class="gain-row"><label>Max a</label><input type="range" min="1" max="6" step=".5" value="3" id="mp-amax" oninput="ffSim()"><span class="gain-val" id="mp-amax-v"></span></div>
+    <div class="gain-row"><label style="color:var(--purple-dark)">kS</label><input type="range" min="0" max="1" step=".05" value=".3" id="mp-ks" oninput="ffSim()"><span class="gain-val" id="mp-ks-v"></span></div>
+    <div class="gain-row"><label style="color:var(--blue-dark)">kV</label><input type="range" min="0" max="3" step=".05" value="1.8" id="mp-kv" oninput="ffSim()"><span class="gain-val" id="mp-kv-v"></span></div>
+    <div class="gain-row"><label style="color:var(--amber-dark)">kA</label><input type="range" min="0" max="2" step=".05" value="1" id="mp-ka" oninput="ffSim()"><span class="gain-val" id="mp-ka-v"></span></div>
+  </div>
+
+  <div class="metrics-row">
+    <div class="metric"><div class="metric-label">Biggest error</div><div class="metric-val" id="mp-m-err">—</div></div>
+    <div class="metric"><div class="metric-label">Peak voltage</div><div class="metric-val" id="mp-m-v">—</div></div>
+    <div class="metric"><div class="metric-label">Final error</div><div class="metric-val" id="mp-m-fin">—</div></div>
+  </div>
+  <div class="legend">
+    <span class="legend-item"><span class="legend-line" style="background:#10b981"></span>Target position</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:#6366f1"></span>Actual position</span>
+    <span class="legend-item"><span class="legend-line" style="background:#f59e0b"></span>Voltage (right axis)</span>
+  </div>
+  <div class="chart-wrap"><canvas id="ffChart"></canvas></div>
+  <div class="insight-box" id="mp-insight"></div>
+
+  <h3>Tuning Order</h3>
+  <ol class="order-list">
+    <li><strong>Feedforward first.</strong> Get kS, kV, kA (and kG if it fights gravity) from <a href="#sysid">SysId</a>. A calculator such as ReCalc can estimate kV, kG and kA, but not kS. With these right, the mechanism already does most of what you asked with <em>zero</em> PID.</li>
+    <li><strong>Add kA</strong> if it lags while speeding up or slowing down.</li>
+    <li><strong>Then Kp</strong>, raised until the leftover error is small but it does not oscillate.</li>
+    <li><strong>Kd</strong> only if Kp alone overshoots. <strong>Ki</strong> last, and often not at all: if you need Ki, a feedforward gain is usually off.</li>
+  </ol>
 </section>
 
 <!-- ══════════════════════════════════════════════
@@ -975,7 +1299,297 @@ function update() {
 // Redraw the chart in the new colors when the theme changes (system setting or the toggle)
 document.addEventListener('themechange', function () {
   if (typeof simChart !== 'undefined' && simChart) { simChart.destroy(); simChart = null; update(); }
+  if (typeof ffChart !== 'undefined' && ffChart) { ffChart.destroy(); ffChart = null; ffSim(); }
+  if (typeof SIM_CHARTS !== 'undefined' && Object.keys(SIM_CHARTS).length) { Object.keys(SIM_CHARTS).forEach(k => { SIM_CHARTS[k].destroy(); delete SIM_CHARTS[k]; }); vcSim(); pcSim(); }
 });
+
+// ── Worked examples: flywheel (velocity) and elevator (position) ──
+const SIM_CHARTS = {};
+function drawSimChart(id, d, cfg) {
+  const f = a => a.filter((_, i) => i % 2 === 0);
+  if (SIM_CHARTS[id]) {
+    const c = SIM_CHARTS[id];
+    c.data.labels = f(d.t); c.data.datasets[0].data = f(d.r); c.data.datasets[1].data = f(d.a); c.data.datasets[2].data = f(d.u);
+    c.update('none'); return;
+  }
+  const cs = getComputedStyle(document.documentElement);
+  const ct = cs.getPropertyValue('--text3').trim() || '#5d6470';
+  const cg = cs.getPropertyValue('--border').trim() || '#dde0e6';
+  SIM_CHARTS[id] = new Chart(document.getElementById(id), {
+    type: 'line',
+    data: {
+      labels: f(d.t),
+      datasets: [
+        { label: 'Target', data: f(d.r), borderColor: '#10b981', borderWidth: 1.8, borderDash: [6, 3], pointRadius: 0, fill: false, yAxisID: 'y' },
+        { label: 'Actual', data: f(d.a), borderColor: '#6366f1', borderWidth: 2.5, pointRadius: 0, tension: 0.3, fill: false, yAxisID: 'y' },
+        { label: 'Voltage', data: f(d.u), borderColor: '#f59e0b', borderWidth: 1, pointRadius: 0, tension: 0.3, fill: false, yAxisID: 'y2' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: ct, font: { size: 11 }, maxTicksLimit: 8 }, grid: { color: cg }, title: { display: true, text: 'seconds', color: ct, font: { size: 11 } } },
+        y: { position: 'left', min: cfg.min, max: cfg.max, title: { display: true, text: cfg.label, color: ct, font: { size: 11 } }, ticks: { color: ct, font: { size: 11 } }, grid: { color: cg } },
+        y2: { position: 'right', min: -12, max: 12, title: { display: true, text: 'Volts', color: ct, font: { size: 11 } }, ticks: { color: ct, font: { size: 11 } }, grid: { drawOnChartArea: false } }
+      }
+    }
+  });
+}
+
+// Flywheel: velocity control. True plant: kS .30, kV .12, kA .05
+const VC_TRUE = { ks: 0.30, kv: 0.12, ka: 0.05 }, VC_TARGET = 80;
+function runVC(o) {
+  const dt = 0.02, T = 4;
+  let w = 0, tUp = null, minAfter = VC_TARGET;
+  const t = [], r = [], a = [], u = [];
+  for (let i = 0; i <= Math.round(T / dt); i++) {
+    const tt = i * dt, err = VC_TARGET - w;
+    const ffv = o.ff ? VC_TRUE.ks + o.kv * VC_TARGET : 0;
+    const v = Math.max(-12, Math.min(12, ffv + o.kp * err));
+    const load = (tt >= 2.5 && tt < 2.7) ? 4 : 0;
+    let fr;
+    if (Math.abs(w) > 0.5) fr = VC_TRUE.ks * Math.sign(w);
+    else fr = Math.max(-VC_TRUE.ks, Math.min(VC_TRUE.ks, v));
+    w += ((v - fr - VC_TRUE.kv * w - load) / VC_TRUE.ka) * dt;
+    if (w < 0) w = 0;
+    if (tUp === null && Math.abs(VC_TARGET - w) <= 0.05 * VC_TARGET) tUp = tt;
+    if (tt >= 2.5) minAfter = Math.min(minAfter, w);
+    t.push(+tt.toFixed(2)); r.push(VC_TARGET); a.push(+w.toFixed(2)); u.push(+v.toFixed(2));
+  }
+  return { t, r, a, u, tUp, dip: Math.max(0, VC_TARGET - minAfter), fin: VC_TARGET - w };
+}
+function vcPreset(p) {
+  document.getElementById('vc-ff').checked = !!p.ff;
+  document.getElementById('vc-kp').value = p.kp;
+  document.getElementById('vc-kv').value = p.kv;
+  vcSim();
+}
+function vcSim() {
+  const o = { ff: document.getElementById('vc-ff').checked, kp: +document.getElementById('vc-kp').value, kv: +document.getElementById('vc-kv').value };
+  document.getElementById('vc-kp-v').textContent = o.kp.toFixed(2);
+  document.getElementById('vc-kv-v').textContent = o.kv.toFixed(3);
+  document.getElementById('vc-kv').disabled = !o.ff;
+  const d = runVC(o);
+  document.getElementById('vc-m-t').textContent = d.tUp === null ? 'never' : d.tUp.toFixed(2) + ' s';
+  document.getElementById('vc-m-dip').textContent = d.dip.toFixed(0) + ' rad/s';
+  document.getElementById('vc-m-fin').textContent = Math.abs(d.fin).toFixed(1) + ' rad/s';
+  const ins = document.getElementById('vc-insight'), fin = Math.abs(d.fin);
+  if (!o.ff) ins.textContent = 'PID only: P makes voltage only when there is an error, so the wheel settles ' + fin.toFixed(0) + ' rad/s short of the target. A bigger Kp shrinks the gap but never closes it, and a very big one oscillates. Add feedforward.';
+  else if (o.kp === 0 && fin < 1) ins.textContent = 'Feedforward alone gets to the target because kV matches the real wheel. It is smooth, but it reacts to nothing: watch the dip when the ball hits and how slowly it recovers.';
+  else if (o.kp === 0) ins.textContent = 'With kV a little low and no PID, the wheel settles ' + fin.toFixed(0) + ' rad/s short. Feedforward is only as good as its gains, so it needs feedback behind it.';
+  else if (fin < 4) ins.textContent = '✓ Feedforward supplies most of the voltage and a small Kp trims the rest: final error ' + fin.toFixed(1) + ' rad/s' + (d.tUp !== null ? ', spun up in ' + d.tUp.toFixed(2) + ' s' : '') + '. It also fights the ball: dip ' + d.dip.toFixed(0) + ' rad/s.';
+  else ins.textContent = 'Final error ' + fin.toFixed(1) + ' rad/s. Raise Kp a little, or bring kV closer to 0.120.';
+  drawSimChart('vcChart', d, { min: 0, max: 100, label: 'Speed (rad/s)' });
+}
+
+// Elevator: position control, gravity. True plant: kS .30, kG .50, kV 1.8, kA 1.0
+const PC_TRUE = { ks: 0.10, kg: 0.50, kv: 1.80, ka: 1.00 }, PC_DIST = 1.0;
+function runPC(o) {
+  const dt = 0.02, T = 3.5, D = PC_DIST, amax = 3, vmax = 1.5;
+  const ta = vmax / amax;
+  let vpk = vmax, tA = ta, tC = 0;
+  if (amax * ta * ta > D) { vpk = Math.sqrt(D * amax); tA = vpk / amax; } else tC = (D - amax * ta * ta) / vmax;
+  const total = 2 * tA + tC;
+  const ref = tt => {
+    if (!o.prof || tt >= total) return { p: D, v: 0, a: 0 };
+    if (tt < tA) return { p: 0.5 * amax * tt * tt, v: amax * tt, a: amax };
+    if (tt < tA + tC) return { p: 0.5 * amax * tA * tA + vpk * (tt - tA), v: vpk, a: 0 };
+    const rem = total - tt;
+    return { p: D - 0.5 * amax * rem * rem, v: amax * rem, a: -amax };
+  };
+  let pos = 0, vel = 0, maxErr = 0, maxV = 0;
+  const t = [], r = [], a = [], u = [];
+  for (let i = 0; i <= Math.round(T / dt); i++) {
+    const tt = i * dt, rf = ref(tt), err = rf.p - pos;
+    const sg = rf.v > 0 ? 1 : rf.v < 0 ? -1 : 0;
+    let ffv = 0;
+    if (o.ff === 1) ffv = o.kg;
+    else if (o.ff === 2) ffv = PC_TRUE.ks * sg + o.kg + o.kv * rf.v + PC_TRUE.ka * rf.a;
+    const v = Math.max(-12, Math.min(12, ffv + o.kp * err));
+    if (Math.abs(vel) <= 1e-3) {
+      const net = v - PC_TRUE.kg;
+      if (Math.abs(net) <= PC_TRUE.ks) vel = 0;
+      else vel += ((net - PC_TRUE.ks * Math.sign(net)) / PC_TRUE.ka) * dt;
+    } else {
+      vel += ((v - PC_TRUE.kg - PC_TRUE.ks * Math.sign(vel) - PC_TRUE.kv * vel) / PC_TRUE.ka) * dt;
+    }
+    pos += vel * dt;
+    if (pos < 0) { pos = 0; if (vel < 0) vel = 0; }
+    maxErr = Math.max(maxErr, Math.abs(err)); maxV = Math.max(maxV, Math.abs(v));
+    t.push(+tt.toFixed(2)); r.push(+rf.p.toFixed(4)); a.push(+pos.toFixed(4)); u.push(+v.toFixed(2));
+  }
+  return { t, r, a, u, maxErr, maxV, fin: D - pos };
+}
+function pcPreset(p) {
+  document.getElementById('pc-ff').value = p.ff;
+  document.getElementById('pc-prof').checked = !!p.prof;
+  document.getElementById('pc-kp').value = p.kp;
+  document.getElementById('pc-kg').value = p.kg;
+  document.getElementById('pc-kv').value = p.kv;
+  pcSim();
+}
+function pcSim() {
+  const o = { ff: +document.getElementById('pc-ff').value, prof: document.getElementById('pc-prof').checked,
+    kp: +document.getElementById('pc-kp').value, kg: +document.getElementById('pc-kg').value, kv: +document.getElementById('pc-kv').value };
+  document.getElementById('pc-kp-v').textContent = o.kp.toFixed(1);
+  document.getElementById('pc-kg-v').textContent = o.kg.toFixed(2);
+  document.getElementById('pc-kv-v').textContent = o.kv.toFixed(2);
+  document.getElementById('pc-kg').disabled = o.ff === 0;
+  document.getElementById('pc-kv').disabled = o.ff !== 2;
+  const d = runPC(o);
+  document.getElementById('pc-m-err').textContent = d.maxErr.toFixed(2) + ' m';
+  document.getElementById('pc-m-v').textContent = d.maxV.toFixed(1) + ' V';
+  document.getElementById('pc-m-fin').textContent = (Math.abs(d.fin) * 100).toFixed(1) + ' cm';
+  const ins = document.getElementById('pc-insight'), fin = Math.abs(d.fin) * 100;
+  if (o.ff === 0) ins.textContent = 'Kp only: nothing holds the carriage up, so P has to leave a ' + fin.toFixed(1) + ' cm error just to make enough voltage to fight gravity. It also jumps to ' + d.maxV.toFixed(0) + ' V at the start. Add kG.';
+  else if (o.ff === 1 && !o.prof) ins.textContent = 'kG holds the carriage, so the leftover gap is ' + fin.toFixed(1) + ' cm. But a step goal still demands a big voltage at once (' + d.maxV.toFixed(0) + ' V) and the carriage chases a target that is already at the end. Try a profile.';
+  else if (o.ff === 1) ins.textContent = 'kG plus a profile is smoother, but PID alone still trails the moving target (biggest error ' + d.maxErr.toFixed(2) + ' m). The target has a velocity and acceleration, so feed them forward.';
+  else if (o.kp === 0 && d.maxErr < 0.03) ins.textContent = 'Full feedforward on a smooth profile tracks within ' + (d.maxErr * 100).toFixed(1) + ' cm with no PID at all, because the gains match the real elevator. Real gains never match perfectly.';
+  else if (o.kp === 0) ins.textContent = 'With kG and kV a little low and no PID, the carriage lags by up to ' + d.maxErr.toFixed(2) + ' m and ends ' + fin.toFixed(1) + ' cm from the goal. It cannot correct itself.';
+  else if (d.maxErr < 0.1 && fin < 2) ins.textContent = '✓ Feedforward does the work and Kp trims what is left: biggest error ' + (d.maxErr * 100).toFixed(1) + ' cm, final error ' + fin.toFixed(1) + ' cm.';
+  else ins.textContent = 'Biggest error ' + d.maxErr.toFixed(2) + ' m, final error ' + fin.toFixed(1) + ' cm. Move kG and kV toward 0.50 and 1.80, or raise Kp.';
+  drawSimChart('pcChart', d, { min: -0.1, max: 1.3, label: 'Position (m)' });
+}
+
+// ── Feedforward calculator ─────────────────────────────────
+function ffCalc() {
+  const g = id => +document.getElementById(id).value;
+  const ks = g('ffc-ks'), kv = g('ffc-kv'), kg = g('ffc-kg'), ka = g('ffc-ka'), v = g('ffc-v'), a = g('ffc-a');
+  [['ks', ks, 2], ['kv', kv, 1], ['kg', kg, 2], ['ka', ka, 2], ['v', v, 1], ['a', a, 1]].forEach(([n, val, d]) => {
+    document.getElementById('ffc-' + n + '-v').textContent = val.toFixed(d);
+  });
+  const sg = v > 0 ? 1 : v < 0 ? -1 : 0;
+  const parts = [
+    ['kS · sgn(v)', ks * sg, '--purple-dark'],
+    ['kV · v', kv * v, '--blue-dark'],
+    ['kG', kg, '--green-dark'],
+    ['kA · a', ka * a, '--amber-dark']
+  ];
+  const total = parts.reduce((s, p) => s + p[1], 0);
+  const scale = Math.max(12, ...parts.map(p => Math.abs(p[1])), Math.abs(total));
+  let h = '';
+  parts.concat([['Total', total, '--text']]).forEach((p, i) => {
+    const w = Math.min(100, Math.abs(p[1]) / scale * 100);
+    const left = p[1] < 0 ? 'right' : 'left';
+    h += '<div class="ff-row' + (i === 4 ? ' ff-total' : '') + '"><span class="ff-name">' + p[0] + '</span>' +
+      '<span class="ff-track"><span class="ff-fill" style="width:' + w + '%;background:var(' + p[2] + ');' + (p[1] < 0 ? 'margin-left:auto' : '') + '"></span></span>' +
+      '<span class="ff-val">' + (p[1] >= 0 ? '+' : '−') + Math.abs(p[1]).toFixed(2) + ' V</span></div>';
+  });
+  document.getElementById('ffc-bars').innerHTML = h;
+  const note = document.getElementById('ffc-note');
+  if (Math.abs(total) > 12) note.textContent = '⚠ ' + Math.abs(total).toFixed(1) + ' V is more than the 12 V a battery can give. The motor controller clips it, so this motion is not possible. Ask for less speed or acceleration.';
+  else if (v === 0 && a === 0 && kg === 0) note.textContent = 'Standing still with no gravity load: feedforward is 0 V. Feedback (PID) handles any small error.';
+  else note.textContent = 'Feedforward asks for ' + total.toFixed(2) + ' V before the sensor is even read. PID adds or subtracts a little from there.';
+}
+
+// ── Motion profile + feedforward simulator ─────────────────
+let ffChart;
+const FF_TRUE = { ks: 0.30, kv: 1.80, ka: 1.00 }, FF_DIST = 2.0;
+
+function runFF(o) {
+  const dt = 0.02, T = 3.5, D = FF_DIST;
+  const ta = o.vmax / o.amax;
+  let vpk = o.vmax, tA = ta, tC = 0;
+  if (o.amax * ta * ta > D) { vpk = Math.sqrt(D * o.amax); tA = vpk / o.amax; }
+  else tC = (D - o.amax * ta * ta) / o.vmax;
+  const total = 2 * tA + tC;
+  const ref = t => {
+    if (!o.prof) return { p: D, v: 0, a: 0 };
+    if (t >= total) return { p: D, v: 0, a: 0 };
+    if (t < tA) return { p: 0.5 * o.amax * t * t, v: o.amax * t, a: o.amax };
+    if (t < tA + tC) return { p: 0.5 * o.amax * tA * tA + vpk * (t - tA), v: vpk, a: 0 };
+    const r = total - t;
+    return { p: D - 0.5 * o.amax * r * r, v: o.amax * r, a: -o.amax };
+  };
+  let pos = 0, vel = 0, maxErr = 0, maxV = 0;
+  const t = [], rp = [], ap = [], vo = [];
+  for (let i = 0; i <= Math.round(T / dt); i++) {
+    const tt = i * dt, r = ref(tt), err = r.p - pos;
+    const sg = r.v > 0 ? 1 : r.v < 0 ? -1 : 0;
+    const ffv = o.ff ? o.ks * sg + o.kv * r.v + o.ka * r.a : 0;
+    const u = Math.max(-12, Math.min(12, ffv + o.kp * err));
+    // true plant: static + viscous friction, mass-like inertia
+    let fr;
+    if (Math.abs(vel) > 1e-3) fr = FF_TRUE.ks * Math.sign(vel);
+    else fr = Math.max(-FF_TRUE.ks, Math.min(FF_TRUE.ks, u));
+    const acc = (u - fr - FF_TRUE.kv * vel) / FF_TRUE.ka;
+    const nv = vel + acc * dt;
+    if (Math.abs(vel) <= 1e-3 && Math.abs(u) <= FF_TRUE.ks) vel = 0; else vel = nv;
+    pos += vel * dt;
+    maxErr = Math.max(maxErr, Math.abs(err)); maxV = Math.max(maxV, Math.abs(u));
+    t.push(+tt.toFixed(2)); rp.push(+r.p.toFixed(4)); ap.push(+pos.toFixed(4)); vo.push(+u.toFixed(3));
+  }
+  return { t, rp, ap, vo, maxErr, maxV, fin: D - pos };
+}
+
+function ffPreset(p) {
+  document.getElementById('mp-prof').checked = !!p.prof;
+  document.getElementById('mp-ff').checked = !!p.ff;
+  document.getElementById('mp-kp').value = p.kp;
+  document.getElementById('mp-kv').value = p.kv;
+  document.getElementById('mp-ks').value = FF_TRUE.ks;
+  document.getElementById('mp-ka').value = FF_TRUE.ka;
+  ffSim();
+}
+
+function ffSim() {
+  const g = id => +document.getElementById(id).value;
+  const o = {
+    prof: document.getElementById('mp-prof').checked, ff: document.getElementById('mp-ff').checked,
+    kp: g('mp-kp'), vmax: g('mp-vmax'), amax: g('mp-amax'), ks: g('mp-ks'), kv: g('mp-kv'), ka: g('mp-ka')
+  };
+  [['kp', o.kp, 1], ['vmax', o.vmax, 1], ['amax', o.amax, 1], ['ks', o.ks, 2], ['kv', o.kv, 2], ['ka', o.ka, 2]].forEach(([n, val, d]) => {
+    document.getElementById('mp-' + n + '-v').textContent = val.toFixed(d);
+  });
+  ['mp-ks', 'mp-kv', 'mp-ka'].forEach(id => { document.getElementById(id).disabled = !o.ff; });
+  ['mp-vmax', 'mp-amax'].forEach(id => { document.getElementById(id).disabled = !o.prof; });
+  const d = runFF(o);
+  document.getElementById('mp-m-err').textContent = d.maxErr.toFixed(2) + ' m';
+  document.getElementById('mp-m-v').textContent = d.maxV.toFixed(1) + ' V';
+  document.getElementById('mp-m-fin').textContent = (Math.abs(d.fin) * 100).toFixed(1) + ' cm';
+
+  const ins = document.getElementById('mp-insight');
+  if (!o.prof) ins.textContent = 'Step: the target jumps to 2.0 m at once, so the error starts at 2.0 m and PID demands a huge voltage at once (' + d.maxV.toFixed(0) + ' V here, clipped to 12 V). Real mechanisms and wheels do not like that. Try the profile.';
+  else if (!o.ff) ins.textContent = 'Profile + PID only: the target moves smoothly, but PID can only react after it falls behind, so it trails the target (biggest error ' + d.maxErr.toFixed(2) + ' m). Turn on feedforward.';
+  else if (o.kp === 0 && d.maxErr < 0.03) ins.textContent = 'Feedforward alone tracks the plan to within ' + (d.maxErr * 100).toFixed(1) + ' cm because the gains match the real mechanism. In real life they never match perfectly.';
+  else if (o.kp === 0) ins.textContent = 'With the gains a little off and no PID, the error grows to ' + d.maxErr.toFixed(2) + ' m and the mechanism ends ' + (Math.abs(d.fin) * 100).toFixed(1) + ' cm from the goal. Add feedback.';
+  else if (d.maxErr < 0.1 && Math.abs(d.fin) < 0.02) ins.textContent = '✓ Feedforward does the heavy lifting and PID trims what is left: biggest error ' + (d.maxErr * 100).toFixed(1) + ' cm, final error ' + (Math.abs(d.fin) * 100).toFixed(1) + ' cm.';
+  else ins.textContent = 'Biggest error ' + d.maxErr.toFixed(2) + ' m, final error ' + (Math.abs(d.fin) * 100).toFixed(1) + ' cm. Move kV, kA and kS toward 1.80, 1.00 and 0.30 and the error shrinks.';
+
+  const sk = 2, f = a => a.filter((_, i) => i % sk === 0);
+  if (ffChart) {
+    ffChart.data.labels = f(d.t);
+    ffChart.data.datasets[0].data = f(d.rp);
+    ffChart.data.datasets[1].data = f(d.ap);
+    ffChart.data.datasets[2].data = f(d.vo);
+    ffChart.update('none');
+  } else {
+    const cs = getComputedStyle(document.documentElement);
+    const ct = cs.getPropertyValue('--text3').trim() || '#5d6470';
+    const cg = cs.getPropertyValue('--border').trim() || '#dde0e6';
+    ffChart = new Chart(document.getElementById('ffChart'), {
+      type: 'line',
+      data: {
+        labels: f(d.t),
+        datasets: [
+          { label: 'Target', data: f(d.rp), borderColor: '#10b981', borderWidth: 1.8, borderDash: [6, 3], pointRadius: 0, fill: false, yAxisID: 'y' },
+          { label: 'Actual', data: f(d.ap), borderColor: '#6366f1', borderWidth: 2.5, pointRadius: 0, tension: 0.3, fill: false, yAxisID: 'y' },
+          { label: 'Voltage', data: f(d.vo), borderColor: '#f59e0b', borderWidth: 1, pointRadius: 0, tension: 0.3, fill: false, yAxisID: 'y2' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: ct, font: { size: 11 }, maxTicksLimit: 8 }, grid: { color: cg }, title: { display: true, text: 'seconds', color: ct, font: { size: 11 } } },
+          y: { position: 'left', min: -0.2, max: 2.6, title: { display: true, text: 'Position (m)', color: ct, font: { size: 11 } }, ticks: { color: ct, font: { size: 11 }, callback: v => v.toFixed(1) }, grid: { color: cg } },
+          y2: { position: 'right', min: -12, max: 12, title: { display: true, text: 'Volts', color: ct, font: { size: 11 } }, ticks: { color: ct, font: { size: 11 } }, grid: { drawOnChartArea: false } }
+        }
+      }
+    });
+  }
+}
 
 function setPreset(a, b, c) {
   document.getElementById('kp').value = a;
@@ -1012,6 +1626,10 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 update();
+ffCalc();
+ffSim();
+vcSim();
+pcSim();
 </script>
 </body>
 </html>

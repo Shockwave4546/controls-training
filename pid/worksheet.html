@@ -116,9 +116,28 @@ td.write-lg{background:#fafafa;height:52px;vertical-align:top}
   </table>
 </div>
 
-<!-- ── SECTION 2: Step-by-step tuning log ── -->
+<!-- ── SECTION 2: Feedforward gains ── -->
 <div class="ws-section">
-  <div class="ws-title">Part 2 — Gain Tuning Log <span class="tag">P → D → I → FF</span></div>
+  <div class="ws-title">Part 2 — Feedforward Gains <span class="tag">do this first</span></div>
+  <table>
+    <tr>
+      <th style="width:20%">Gain</th>
+      <th style="width:16%">Value</th>
+      <th style="width:22%">Where it came from</th>
+      <th>If it is wrong, you will see&hellip;</th>
+    </tr>
+    <tr><td><strong>kS</strong> &nbsp;static friction (V)</td><td class="write"></td><td class="write"><span style="white-space:nowrap">☐ SysId &nbsp;☐ Guess</span></td><td>Low: will not start, or lags when it reverses. High: creeps when stopped.</td></tr>
+    <tr><td><strong>kV</strong> &nbsp;V per unit of speed</td><td class="write"></td><td class="write"><span style="white-space:nowrap">☐ SysId &nbsp;☐ Calc &nbsp;☐ Guess</span></td><td>Low: slower than asked. High: faster than asked.</td></tr>
+    <tr><td><strong>kG</strong> &nbsp;gravity hold (V)<br><span style="font-size:10px;color:#6b7280">arm: kG·cos(angle)</span></td><td class="write"></td><td class="write"><span style="white-space:nowrap">☐ SysId &nbsp;☐ Calc &nbsp;☐ Guess</span></td><td>Low: sags when idle. High: drifts up when idle. (0 if no gravity load.)</td></tr>
+    <tr><td><strong>kA</strong> &nbsp;V per unit of accel.</td><td class="write"></td><td class="write"><span style="white-space:nowrap">☐ SysId &nbsp;☐ Calc &nbsp;☐ Guess</span></td><td>Low: lags while speeding up or slowing down. High: jerky starts and stops.</td></tr>
+    <tr><td>Max speed / max accel. (motion profile)</td><td class="write"></td><td class="write"></td><td>Choose limits the mechanism can really reach. Leave blank if there is no profile.</td></tr>
+  </table>
+  <p style="font-size:11px;color:#6b7280;margin-top:6px">kS is found with SysId (a fit to test data from your mechanism); a calculator such as ReCalc can estimate kV, kG and kA. Test with <strong>Kp = 0</strong>: feedforward alone should get close. Whatever is left over is the job for P, D and I.</p>
+</div>
+
+<!-- ── SECTION 3: Step-by-step tuning log ── -->
+<div class="ws-section">
+  <div class="ws-title">Part 3 — Gain Tuning Log <span class="tag">FF → P → D → I</span></div>
   <table class="gain-table">
     <thead>
       <tr>
@@ -126,19 +145,19 @@ td.write-lg{background:#fafafa;height:52px;vertical-align:top}
         <th><span class="kp">Kp</span></th>
         <th><span class="ki">Ki</span></th>
         <th><span class="kd">Kd</span></th>
-        <th>kF / kG</th>
+        <th>FF set? (kS kV kG kA)</th>
         <th>Observed Behavior</th>
         <th>Next Action</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td><span class="step-num">①</span><br>Start</td>
-        <td class="write">0</td><td class="write">0</td><td class="write">0</td><td class="write">0</td>
+        <td><span class="step-num">①</span><br>FF only</td>
+        <td class="write">0</td><td class="write">0</td><td class="write">0</td><td class="write"></td>
         <td class="write-lg"></td><td class="write-lg"></td>
       </tr>
       <tr>
-        <td><span class="step-num">②</span><br>P only</td>
+        <td><span class="step-num">②</span><br>Add P</td>
         <td class="write"></td><td class="write">0</td><td class="write">0</td><td class="write"></td>
         <td class="write-lg"></td><td class="write-lg"></td>
       </tr>
@@ -148,7 +167,7 @@ td.write-lg{background:#fafafa;height:52px;vertical-align:top}
         <td class="write-lg"></td><td class="write-lg"></td>
       </tr>
       <tr>
-        <td><span class="step-num">④</span><br>Small I</td>
+        <td><span class="step-num">④</span><br>I (only if needed)</td>
         <td class="write"></td><td class="write"></td><td class="write"></td><td class="write"></td>
         <td class="write-lg"></td><td class="write-lg"></td>
       </tr>
@@ -161,9 +180,9 @@ td.write-lg{background:#fafafa;height:52px;vertical-align:top}
   </table>
 </div>
 
-<!-- ── SECTION 3: Response Criteria ── -->
+<!-- ── SECTION 4: Response Criteria ── -->
 <div class="ws-section">
-  <div class="ws-title">Part 3 — Final Response Measurements</div>
+  <div class="ws-title">Part 4 — Final Response Measurements</div>
   <div class="criteria-grid">
     <div class="crit-cell"><div class="crit-label">Rise Time (0 → 90% of SP)</div><div class="crit-line"></div><div style="font-size:10px;color:#9ca3af;margin-top:3px">Target: ≤ ___ ms</div></div>
     <div class="crit-cell"><div class="crit-label">Overshoot (% above setpoint)</div><div class="crit-line"></div><div style="font-size:10px;color:#9ca3af;margin-top:3px">Target: ≤ ___ %</div></div>
@@ -201,9 +220,9 @@ td.write-lg{background:#fafafa;height:52px;vertical-align:top}
   </table>
 </div>
 
-<!-- ── SECTION 4: Response Sketch ── -->
+<!-- ── SECTION 5: Response Sketch ── -->
 <div class="ws-section">
-  <div class="ws-title">Part 4 — Sketch the Step Response</div>
+  <div class="ws-title">Part 5 — Sketch the Step Response</div>
   <table>
     <tr>
       <td style="width:50%;vertical-align:top;padding:10px">
@@ -225,9 +244,9 @@ td.write-lg{background:#fafafa;height:52px;vertical-align:top}
   </table>
 </div>
 
-<!-- ── SECTION 5: FRC-Specific ── -->
+<!-- ── SECTION 6: FRC-Specific ── -->
 <div class="ws-section">
-  <div class="ws-title">Part 5 — FRC Subsystem Checklist</div>
+  <div class="ws-title">Part 6 — FRC Subsystem Checklist</div>
   <table>
     <tr>
       <th>Item</th><th style="width:25%">Check When Done</th><th>Comments</th>

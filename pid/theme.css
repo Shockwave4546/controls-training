@@ -105,7 +105,7 @@ td{border-color:var(--border)}
 .tag-swerve,.tag-math{background:var(--blue-light);color:var(--blue-dark);border-color:var(--border)}
 .tag-arm,.tag-frc{background:var(--orange-light);color:var(--orange-dark);border-color:var(--border)}
 .tag-vision,.tag-calc{background:var(--purple-light);color:var(--purple-dark);border-color:var(--border)}
-.tag-general{background:var(--green-light);color:var(--green-dark);border-color:var(--border)}
+.tag-general,.tag-feedforward{background:var(--green-light);color:var(--green-dark);border-color:var(--border)}
 .tag-advanced{background:var(--amber-light);color:var(--amber-dark);border-color:var(--border)}
 
 /* ── Exercise answers ── */

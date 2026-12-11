@@ -1,7 +1,7 @@
 # PID Control Systems — FRC Teaching Guide
 ### Team 4546 · Dover Shockwave Robotics
 
-An interactive, self-contained web guide teaching PID control theory and FRC robotics applications — built for students at all math levels (Pre-Calc through Linear Algebra).
+An interactive, self-contained web guide teaching PID control with feedforward (kS, kV, kG, kA) and motion profiles, plus FRC robotics applications — built for students at all math levels (Pre-Calc through Linear Algebra).
 
 ---
 
@@ -9,10 +9,10 @@ An interactive, self-contained web guide teaching PID control theory and FRC rob
 
 | File | Description |
 |------|-------------|
-| `index.html` | Full interactive PID guide with live simulator |
-| `worksheet.html` | Printable tuning worksheet for lab sessions |
-| `exercises.html` | Practice problems with answers (6 sections) |
-| `snippets.html` | WPILib Java code snippets — copy-paste ready, with a Command v2 / v3 switch |
+| `index.html` | Full interactive guide: feedforward calculator, flywheel and elevator worked examples (velocity vs. position control), PID, step simulator, motion-profile simulator, swerve, arm and vision |
+| `worksheet.html` | Printable tuning worksheet (feedforward gains first, then the PID tuning log) |
+| `exercises.html` | Practice problems with answers (7 sections, the last on feedforward and motion profiles) |
+| `snippets.html` | WPILib Java code snippets (including feedforward and motion profiles) — copy-paste ready, with a Command v2 / v3 switch |
 | `theme.css`, `theme.js` | Shared colors and the light/dark button (not used by the printed worksheet) |
 | `vendor/chart.umd.js` | Chart.js 4.4.1, bundled so the simulator works offline (see `vendor/README.md`) |
 

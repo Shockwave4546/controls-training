@@ -101,6 +101,7 @@ body[data-cmd="v3"] .v2-only{display:none}
 <div class="filter-nav">
   <button class="filter-btn active" onclick="filter('all',this)">All Snippets</button>
   <button class="filter-btn" onclick="filter('general',this)">General PID</button>
+  <button class="filter-btn" onclick="filter('feedforward',this)">Feedforward</button>
   <button class="filter-btn" onclick="filter('swerve',this)">Swerve Drive</button>
   <button class="filter-btn" onclick="filter('arm',this)">Arm Control</button>
   <button class="filter-btn" onclick="filter('vision',this)">Vision</button>
@@ -235,10 +236,223 @@ motor.set(output);
   </div>
 </div>
 
+<!-- ─────────────── FEEDFORWARD ─────────────── -->
+<div class="section-divider"><h2>Feedforward + Motion Profiles</h2></div>
+
+<div class="snip-card" data-tags="feedforward general">
+  <div class="snip-header">
+    <div><div class="snip-title">Flywheel Speed — SimpleMotorFeedforward + PID</div><div class="snip-desc">Feedforward supplies the voltage the target speed needs; a small PID corrects what is left. The pattern for shooters and rollers.</div></div>
+  </div>
+  <div class="tag-row"><span class="tag tag-feedforward">Feedforward</span><span class="tag tag-general">Velocity</span></div>
+  <div class="code-wrap v2-only">
+    <div class="code-block">
+      <span class="code-lang">Java · Flywheel.java</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> edu.wpi.first.math.MathUtil;
+<span class="k">import</span> edu.wpi.first.math.controller.PIDController;
+<span class="k">import</span> edu.wpi.first.math.controller.SimpleMotorFeedforward;
+<span class="k">import</span> edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+<span class="k">public</span> <span class="k">class</span> Flywheel <span class="k">extends</span> SubsystemBase {
+    <span class="c">// motor and encoder = your vendor&#x27;s motor and encoder objects</span>
+
+    <span class="c">// Gains for a flywheel measured with SysId (units: radians)</span>
+    <span class="c">// kS = volts, kV = volts per rad/s, kA = volts per rad/s²</span>
+    <span class="k">private</span> <span class="k">final</span> SimpleMotorFeedforward ff = <span class="k">new</span> SimpleMotorFeedforward(kS, kV, kA);
+    <span class="k">private</span> <span class="k">final</span> PIDController pid = <span class="k">new</span> PIDController(kP, 0, 0);  <span class="c">// kP = volts per rad/s of error</span>
+
+    <span class="c">// Call this every 20 ms (for example from a command&#x27;s execute())</span>
+    <span class="k">public</span> <span class="k">void</span> spinAt(<span class="k">double</span> targetRadPerSec) {
+        <span class="k">double</span> predicted  = ff.calculate(targetRadPerSec);                          <span class="c">// feedforward: no sensor needed</span>
+        <span class="k">double</span> correction = pid.calculate(encoder.getVelocity(), targetRadPerSec);  <span class="c">// feedback: uses the sensor</span>
+        motor.setVoltage(MathUtil.clamp(predicted + correction, -12.0, 12.0));
+    }
+}</pre>
+    </div>
+  </div>
+  <div class="code-wrap v3-only">
+    <div class="code-block">
+      <span class="code-lang">Java · Flywheel.java · Command v3</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> org.wpilib.command3.Command;
+<span class="k">import</span> org.wpilib.command3.Mechanism;
+<span class="k">import</span> org.wpilib.math.controller.PIDController;
+<span class="k">import</span> org.wpilib.math.controller.SimpleMotorFeedforward;
+
+<span class="k">public</span> <span class="k">class</span> Flywheel <span class="k">implements</span> Mechanism {
+    <span class="c">// motor and encoder = your vendor&#x27;s motor and encoder objects</span>
+
+    <span class="c">// Gains for a flywheel measured with SysId (units: radians)</span>
+    <span class="c">// kS = volts, kV = volts per rad/s, kA = volts per rad/s²</span>
+    <span class="k">private</span> <span class="k">final</span> SimpleMotorFeedforward ff = <span class="k">new</span> SimpleMotorFeedforward(kS, kV, kA);
+    <span class="k">private</span> <span class="k">final</span> PIDController pid = <span class="k">new</span> PIDController(kP, 0, 0);  <span class="c">// kP = volts per rad/s of error</span>
+
+    <span class="k">public</span> Command spinAt(<span class="k">double</span> targetRadPerSec) {
+        <span class="k">return</span> runRepeatedly(() -&gt; {
+            <span class="k">double</span> predicted  = ff.calculate(targetRadPerSec);                          <span class="c">// feedforward: no sensor needed</span>
+            <span class="k">double</span> correction = pid.calculate(encoder.getVelocity(), targetRadPerSec);  <span class="c">// feedback: uses the sensor</span>
+            motor.setVoltage(Math.clamp(predicted + correction, -12.0, 12.0));
+        }).named(<span class="s">&quot;Spin Flywheel&quot;</span>);
+    }
+}</pre>
+    </div>
+  </div>
+  <div class="v3-note v3-only"><strong>Command v3:</strong> <code>spinAt</code> is a command that repeats every 20 ms until another command takes the flywheel. The only changes are the imports, <code>Mechanism</code> instead of <code>SubsystemBase</code>, and <code>Math.clamp</code> in place of <code>MathUtil.clamp</code>.</div>
+  <div class="snip-notes">
+    <strong>Key points:</strong> <code>ff.calculate(target)</code> never reads the sensor: it is kS·sgn(v) + kV·v for the <em>target</em> speed. The PID only sees the leftover error, so <code>kP</code> can be small. Everything is in <strong>volts</strong>, so the clamp is ±12 V. Get kS, kV and kA from SysId, then raise <code>kP</code> last.
+  </div>
+</div>
+
+<div class="snip-card" data-tags="feedforward arm">
+  <div class="snip-header">
+    <div><div class="snip-title">Elevator — ElevatorFeedforward + ProfiledPIDController</div><div class="snip-desc">A trapezoid profile plans the trip, ElevatorFeedforward turns the plan into volts (kS, kG, kV, kA), and PID corrects the position error.</div></div>
+  </div>
+  <div class="tag-row"><span class="tag tag-feedforward">Feedforward</span><span class="tag tag-arm">Elevator</span><span class="tag tag-general">Motion Profile</span></div>
+  <div class="code-wrap v2-only">
+    <div class="code-block">
+      <span class="code-lang">Java · Elevator.java</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> edu.wpi.first.math.MathUtil;
+<span class="k">import</span> edu.wpi.first.math.controller.ElevatorFeedforward;
+<span class="k">import</span> edu.wpi.first.math.controller.ProfiledPIDController;
+<span class="k">import</span> edu.wpi.first.math.trajectory.TrapezoidProfile;
+<span class="k">import</span> edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+<span class="k">public</span> <span class="k">class</span> Elevator <span class="k">extends</span> SubsystemBase {
+    <span class="c">// motor and encoder = your vendor&#x27;s motor and encoder objects</span>
+
+    <span class="c">// Gains from SysId (units: meters). kG is a constant for an elevator.</span>
+    <span class="k">private</span> <span class="k">final</span> ElevatorFeedforward ff = <span class="k">new</span> ElevatorFeedforward(kS, kG, kV, kA);
+
+    <span class="c">// The profile limits speed and acceleration; kP is volts per meter of error</span>
+    <span class="k">private</span> <span class="k">final</span> ProfiledPIDController pid = <span class="k">new</span> ProfiledPIDController(
+        kP, 0, kD,
+        <span class="k">new</span> TrapezoidProfile.Constraints(1.5, 3.0));   <span class="c">// 1.5 m/s, 3.0 m/s²</span>
+
+    <span class="k">public</span> Elevator() {
+        pid.reset(encoder.getPosition());
+    }
+
+    <span class="k">public</span> <span class="k">void</span> setGoal(<span class="k">double</span> goalMeters) { pid.setGoal(goalMeters); }
+    <span class="k">public</span> <span class="k">boolean</span> atGoal() { <span class="k">return</span> pid.atGoal(); }
+
+    @Override
+    <span class="k">public</span> <span class="k">void</span> periodic() {
+        <span class="k">double</span> feedback  = pid.calculate(encoder.getPosition());        <span class="c">// position error</span>
+        <span class="k">double</span> predicted = ff.calculate(pid.getSetpoint().velocity);    <span class="c">// kS, kG, kV from the plan</span>
+        motor.setVoltage(MathUtil.clamp(predicted + feedback, -12.0, 12.0));  <span class="c">// also holds the goal</span>
+    }
+}</pre>
+    </div>
+  </div>
+  <div class="code-wrap v3-only">
+    <div class="code-block">
+      <span class="code-lang">Java · Elevator.java · Command v3</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> org.wpilib.command3.Command;
+<span class="k">import</span> org.wpilib.command3.Mechanism;
+<span class="k">import</span> org.wpilib.math.controller.ElevatorFeedforward;
+<span class="k">import</span> org.wpilib.math.controller.ProfiledPIDController;
+<span class="k">import</span> org.wpilib.math.trajectory.TrapezoidProfile;
+
+<span class="k">public</span> <span class="k">class</span> Elevator <span class="k">implements</span> Mechanism {
+    <span class="c">// motor and encoder = your vendor&#x27;s motor and encoder objects</span>
+
+    <span class="c">// Gains from SysId (units: meters). kG is a constant for an elevator.</span>
+    <span class="k">private</span> <span class="k">final</span> ElevatorFeedforward ff = <span class="k">new</span> ElevatorFeedforward(kS, kG, kV, kA);
+
+    <span class="c">// The profile limits speed and acceleration; kP is volts per meter of error</span>
+    <span class="k">private</span> <span class="k">final</span> ProfiledPIDController pid = <span class="k">new</span> ProfiledPIDController(
+        kP, 0, kD,
+        <span class="k">new</span> TrapezoidProfile.Constraints(1.5, 3.0));   <span class="c">// 1.5 m/s, 3.0 m/s²</span>
+
+    <span class="k">public</span> Elevator() {
+        pid.reset(encoder.getPosition());
+        <span class="c">// Default command: hold the last goal. kG keeps it up; PID trims the error.</span>
+        setDefaultCommand(
+            runRepeatedly(() -&gt; {
+                <span class="k">double</span> volts = ff.calculate(0.0) + pid.calculate(encoder.getPosition());
+                motor.setVoltage(Math.clamp(volts, -12.0, 12.0));
+            }).withPriority(Command.LOWEST_PRIORITY).named(<span class="s">&quot;Hold Elevator&quot;</span>));
+    }
+
+    <span class="k">public</span> Command moveTo(<span class="k">double</span> goalMeters) {
+        <span class="k">return</span> run(coroutine -&gt; {
+            pid.reset(encoder.getPosition(), encoder.getVelocity());  <span class="c">// start the plan where we are</span>
+            pid.setGoal(goalMeters);
+            <span class="k">double</span> lastVelocity = pid.getSetpoint().velocity;
+            <span class="k">while</span> (!pid.atGoal()) {
+                <span class="k">double</span> feedback = pid.calculate(encoder.getPosition());              <span class="c">// position error</span>
+                <span class="k">double</span> nextVelocity = pid.getSetpoint().velocity;                    <span class="c">// what the plan wants next</span>
+                <span class="k">double</span> predicted = ff.calculate(lastVelocity, nextVelocity);         <span class="c">// kS, kG, kV, kA from the plan</span>
+                lastVelocity = nextVelocity;
+                motor.setVoltage(Math.clamp(predicted + feedback, -12.0, 12.0));
+                coroutine.yield();                                                   <span class="c">// wait for the next 20 ms loop</span>
+            }
+        }).named(<span class="s">&quot;Elevator To &quot;</span> + goalMeters);
+    }
+}</pre>
+    </div>
+  </div>
+  <div class="v3-note v3-only"><strong>Command v3:</strong> <code>moveTo</code> is a loop command that ends when the plan reaches the goal. The default command then holds the last goal: <code>ff.calculate(0.0)</code> is just <code>kG</code>, which keeps the carriage up. The two-argument <code>ff.calculate(lastVelocity, nextVelocity)</code> takes the velocity on this loop and the planned velocity on the next, and works out the acceleration for kA itself.</div>
+  <div class="snip-notes">
+    <strong>Key points:</strong> <code>pid.reset(position)</code> starts the plan from where the elevator really is, so the first loop has no jump. The v2 tab passes only the planned velocity, so it does not use kA. The two-argument form of <code>calculate</code> has changed meaning between WPILib years (velocity and acceleration in older releases, current and next velocity in 2027), so check the docs for your year before adding it.
+  </div>
+</div>
+
+<div class="snip-card" data-tags="feedforward general advanced">
+  <div class="snip-header">
+    <div><div class="snip-title">TrapezoidProfile on Its Own</div><div class="snip-desc">Just the plan, with no PID wrapped around it. Use it when you want the target position and velocity to feed your own feedforward and controller.</div></div>
+  </div>
+  <div class="tag-row"><span class="tag tag-feedforward">Motion Profile</span></div>
+  <div class="code-wrap v2-only">
+    <div class="code-block">
+      <span class="code-lang">Java</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> edu.wpi.first.math.trajectory.TrapezoidProfile;
+
+TrapezoidProfile profile = <span class="k">new</span> TrapezoidProfile(
+    <span class="k">new</span> TrapezoidProfile.Constraints(1.5, 3.0));          <span class="c">// max 1.5 m/s, max 3.0 m/s²</span>
+
+TrapezoidProfile.State current = <span class="k">new</span> TrapezoidProfile.State(0.0, 0.0);  <span class="c">// position, velocity</span>
+TrapezoidProfile.State goal    = <span class="k">new</span> TrapezoidProfile.State(2.0, 0.0);  <span class="c">// arrive at 2.0 m, stopped</span>
+
+<span class="c">// Every 20 ms: ask the profile where we should be one loop from now</span>
+TrapezoidProfile.State next = profile.calculate(0.02, current, goal);
+<span class="k">double</span> targetPosition = next.position;
+<span class="k">double</span> targetVelocity = next.velocity;
+current = next;   <span class="c">// the next call continues from here</span></pre>
+    </div>
+  </div>
+  <div class="code-wrap v3-only">
+    <div class="code-block">
+      <span class="code-lang">Java · Command v3</span>
+      <button class="copy-btn" onclick="copySnip(this)">Copy</button>
+      <pre><span class="k">import</span> org.wpilib.math.trajectory.TrapezoidProfile;
+
+TrapezoidProfile profile = <span class="k">new</span> TrapezoidProfile(
+    <span class="k">new</span> TrapezoidProfile.Constraints(1.5, 3.0));          <span class="c">// max 1.5 m/s, max 3.0 m/s²</span>
+
+TrapezoidProfile.State current = <span class="k">new</span> TrapezoidProfile.State(0.0, 0.0);  <span class="c">// position, velocity</span>
+TrapezoidProfile.State goal    = <span class="k">new</span> TrapezoidProfile.State(2.0, 0.0);  <span class="c">// arrive at 2.0 m, stopped</span>
+
+<span class="c">// Every 20 ms: ask the profile where we should be one loop from now</span>
+TrapezoidProfile.State next = profile.calculate(0.02, current, goal);
+<span class="k">double</span> targetPosition = next.position;
+<span class="k">double</span> targetVelocity = next.velocity;
+current = next;   <span class="c">// the next call continues from here</span></pre>
+    </div>
+  </div>
+  <div class="v3-note v3-only"><strong>Command v3:</strong> nothing changes except the import path (<code>edu.wpi.first</code> → <code>org.wpilib</code>). The profile is plain math, so it does not depend on the command framework.</div>
+  <div class="snip-notes">
+    <strong>Key points:</strong> a profile needs a <em>current</em> state, a <em>goal</em> state and the time step. The result is the state one step later, so feed it back in each loop. If the distance is short, it never reaches max speed and becomes a triangle instead of a trapezoid.
+  </div>
+</div>
+
 <!-- ─────────────── SWERVE ─────────────── -->
 <div class="section-divider"><h2>Swerve Drive</h2></div>
 
-<div class="snip-card" data-tags="swerve">
+<div class="snip-card" data-tags="swerve feedforward">
   <div class="snip-header">
     <div><div class="snip-title">Swerve Module — Steer + Drive PID</div><div class="snip-desc">Complete SwerveModule.java template with both PID loops, continuous input for steer, and feedforward for drive velocity.</div></div>
   </div>
@@ -336,7 +550,7 @@ steerPID.setTolerance(0.5);  <span class="c">// degrees</span>
 <!-- ─────────────── ARM ─────────────── -->
 <div class="section-divider"><h2>Arm Control</h2></div>
 
-<div class="snip-card" data-tags="arm">
+<div class="snip-card" data-tags="arm feedforward">
   <div class="snip-header">
     <div><div class="snip-title">Arm — ArmFeedforward + ProfiledPIDController</div><div class="snip-desc">Gold-standard arm control: gravity feedforward + trapezoidal motion profile + PID. Smooth, safe, competition-ready.</div></div>
   </div>

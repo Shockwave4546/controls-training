@@ -12,9 +12,7 @@ Open `index.html` to start. Plain HTML, CSS and JavaScript with no build step.
 ## Learning order
 
 1. **Motors and Gears:** pick the motor and ratio, and estimate the voltage needed (kV check).
-2. **PID Control:** correct what the estimate misses, such as friction and load changes.
-
-The step between them is feedforward: predict the voltage, then let feedback handle the error.
+2. **PID Control:** starts with feedforward (kS, kV, kG, kA: predict the voltage), then adds PID to correct what the prediction misses, and ends with motion profiles.
 
 ## Offline use
 
@@ -24,7 +22,6 @@ The step between them is feedforward: predict the voltage, then let feedback han
 ## Open items
 
 - [ ] Mentor check of motor figures and calculators
-- [ ] Add a short feedforward bridge between the two guides
 - [ ] Mentor check of the Command v3 code tabs in `pid/index.html` and `pid/snippets.html` (compiled on WPILib 2027 alpha-8, not run on a robot)
 - [ ] Mentor check of the arm example's 9 V output limit and volts-per-radian gains in `pid/index.html` and `pid/snippets.html` before use on a robot
 

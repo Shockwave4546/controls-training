@@ -79,7 +79,7 @@ body{font-family:ui-sans-serif,system-ui,sans-serif;font-size:15px;color:#111827
 
 <div class="intro-box">
   <strong>Instructions:</strong> Work through each section in order — they build on each other. Multiple-choice questions have instant feedback. Short-answer and calculation questions reveal a model answer when you click "Show Answer." Work out calculations on paper first, then check.<br>
-  <span style="color:#6b7280;font-size:13px">Sections: ① Concepts · ② Math · ③ Tuning Diagnosis · ④ FRC Swerve · ⑤ Arm Control · ⑥ Vision</span>
+  <span style="color:#6b7280;font-size:13px">Sections: ① Concepts · ② Math · ③ Tuning Diagnosis · ④ FRC Swerve · ⑤ Arm Control · ⑥ Vision · ⑦ Feedforward &amp; Profiles</span>
 </div>
 
 <!-- ══════════════════════════════════════════
@@ -420,6 +420,151 @@ output = P_term + I_term = 1.5 + 0.198 = <span class="h">1.698</span></div>
       WPILib's <strong>SwerveDrivePoseEstimator</strong> (a Kalman filter) handles this via <code>addVisionMeasurement(pose, timestamp)</code> — you pass the <em>capture timestamp</em> of the frame, not the current time. The estimator retroactively corrects its pose history using the delayed measurement, and the forward-projected current pose is accurate. This way the PID gets an estimated present-time position, not the stale camera frame.
     </div>
   </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 7 — FEEDFORWARD & MOTION PROFILES
+════════════════════════════════════════════ -->
+<div class="ex-section">
+  <div class="section-header">
+    <div class="section-num" style="background:#14b8a6">7</div>
+    <div><div class="section-title">Feedforward &amp; Motion Profiles</div><div class="section-level">FRC-specific · uses Sections 1–3</div></div>
+  </div>
+
+  <div class="q-block" id="q7a">
+    <div class="q-num">Question 7.1 — Multiple Choice</div>
+    <span class="tag tag-frc">Feedforward</span>
+    <div class="q-text">Which feedforward gain is the voltage needed just to <em>start</em> a mechanism moving, and changes sign when the direction changes?</div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q7a')"><span class="choice-label">A</span>kV</div>
+      <div class="choice" onclick="select(this,'q7a')"><span class="choice-label">B</span>kS</div>
+      <div class="choice" onclick="select(this,'q7a')"><span class="choice-label">C</span>kG</div>
+      <div class="choice" onclick="select(this,'q7a')"><span class="choice-label">D</span>kA</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q7a','B')">Check</button>
+    <div class="answer-box" id="q7a-ans">
+      <div class="answer-label">Answer</div>
+      <strong>B — kS (static friction).</strong><br>The term is <code>kS·sgn(v)</code>: it pushes in the same direction as the motion, so it flips with direction. kV is volts per unit of speed, kG is the gravity hold, and kA is the extra for changing speed.
+    </div>
+  </div>
+
+  <div class="q-block" id="q7b">
+    <div class="q-num">Question 7.2 — Multiple Choice</div>
+    <span class="tag tag-calc">Calculation</span>
+    <div class="q-text">An elevator moves <strong>up</strong> at 0.5 m/s while speeding up at 1.0 m/s². Its gains are kS = 0.2 V (static friction), kG = 0.5 V (gravity), kV = 2.0 V·s/m, kA = 0.4 V·s²/m. What is the feedforward voltage?<br><code>V = kS·sgn(v) + kG + kV·v + kA·a</code></div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q7b')"><span class="choice-label">A</span>1.7 V</div>
+      <div class="choice" onclick="select(this,'q7b')"><span class="choice-label">B</span>2.1 V</div>
+      <div class="choice" onclick="select(this,'q7b')"><span class="choice-label">C</span>1.5 V</div>
+      <div class="choice" onclick="select(this,'q7b')"><span class="choice-label">D</span>2.5 V</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q7b','B')">Check</button>
+    <div class="answer-box" id="q7b-ans">
+      <div class="answer-label">Answer</div>
+      <strong>B — 2.1 V.</strong><br>0.2 + 0.5 + (2.0 × 0.5) + (0.4 × 1.0) = 0.2 + 0.5 + 1.0 + 0.4 = <strong>2.1 V</strong>. A (1.7 V) leaves out kA. C (1.5 V) leaves out kS and kA.
+    </div>
+  </div>
+
+  <div class="q-block" id="q7c">
+    <div class="q-num">Question 7.3 — Multiple Choice</div>
+    <span class="tag tag-arm">Arm</span>
+    <div class="q-text">An arm has kG = 0.6 V. The angle is measured from horizontal. How much gravity feedforward <code>kG·cos(θ)</code> does it need to hold still at <strong>60°</strong>?</div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q7c')"><span class="choice-label">A</span>0.60 V</div>
+      <div class="choice" onclick="select(this,'q7c')"><span class="choice-label">B</span>0.52 V</div>
+      <div class="choice" onclick="select(this,'q7c')"><span class="choice-label">C</span>0.30 V</div>
+      <div class="choice" onclick="select(this,'q7c')"><span class="choice-label">D</span>0 V</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q7c','C')">Check</button>
+    <div class="answer-box" id="q7c-ans">
+      <div class="answer-label">Answer</div>
+      <strong>C — 0.30 V.</strong><br>cos(60°) = 0.5, so 0.6 × 0.5 = <strong>0.30 V</strong>. At 0° (horizontal) it needs the full 0.60 V; at 90° (straight up) it needs 0 V. B (0.52 V) uses sin instead of cos.
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-num">Question 7.4 — Short Answer</div>
+    <span class="tag tag-frc">Motion Profile</span>
+    <div class="q-text">An elevator follows a motion profile using PID only. It always trails the target position, and the faster the profile, the further behind it gets. Why does that happen, and what does feedforward change?</div>
+    <textarea class="short-answer" placeholder="Think: when can PID start pushing, and what does the plan already tell us?"></textarea>
+    <br><button class="reveal-btn" onclick="toggleAnswer('q7-4-ans')">Show Answer</button>
+    <div class="answer-box" id="q7-4-ans">
+      <div class="answer-label">Model Answer</div>
+      PID only reacts to an error that already exists. To push, it first has to fall behind the moving target. The faster the target moves, the more voltage is needed, so the gap (the error) has to be bigger before P can supply it. That steady lag is the trailing you see.<br><br>
+      The profile already tells us the target velocity and acceleration at every moment. Feedforward turns that straight into volts (<code>kS·sgn(v) + kV·v + kA·a</code>, plus kG for gravity) <em>before</em> any error appears. The mechanism then follows the plan closely, and PID is left with only a small correction.
+    </div>
+  </div>
+
+  <div class="q-block" id="q7d">
+    <div class="q-num">Question 7.5 — Multiple Choice</div>
+    <span class="tag tag-frc">Tuning</span>
+    <div class="q-text">What is a good tuning order for a mechanism that uses feedforward and PID?</div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q7d')"><span class="choice-label">A</span>Ki, then Kp, then Kd, then the feedforward gains</div>
+      <div class="choice" onclick="select(this,'q7d')"><span class="choice-label">B</span>Feedforward gains (kS, kV, kG, kA) first, then Kp, then Kd if it overshoots, and Ki last</div>
+      <div class="choice" onclick="select(this,'q7d')"><span class="choice-label">C</span>Kd first, then Kp, then feedforward</div>
+      <div class="choice" onclick="select(this,'q7d')"><span class="choice-label">D</span>Kp first; feedforward is optional</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q7d','B')">Check</button>
+    <div class="answer-box" id="q7d-ans">
+      <div class="answer-label">Answer</div>
+      <strong>B.</strong><br>Feedforward does most of the work, so get it right first (from SysId, which finds all four on the real mechanism; a calculator such as ReCalc can also estimate kV, kG and kA). Then add Kp for the leftover error, Kd only if it overshoots, and Ki last, often not at all. A steady offset that Ki is needed for usually means a feedforward gain (often kV or kG) is off.
+    </div>
+  </div>
+
+  <div class="q-block" id="q7e">
+    <div class="q-num">Question 7.6 — Multiple Choice</div>
+    <span class="tag tag-frc">Motion Profile</span>
+    <div class="q-text">Why use a motion profile instead of just setting the goal position as a step?</div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q7e')"><span class="choice-label">A</span>It makes the mechanism go faster than its limits allow</div>
+      <div class="choice" onclick="select(this,'q7e')"><span class="choice-label">B</span>It limits speed and acceleration so the target moves smoothly, instead of asking for full voltage at once (which can slip wheels or jerk the mechanism)</div>
+      <div class="choice" onclick="select(this,'q7e')"><span class="choice-label">C</span>It removes the need for an encoder</div>
+      <div class="choice" onclick="select(this,'q7e')"><span class="choice-label">D</span>It replaces feedback control</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q7e','B')">Check</button>
+    <div class="answer-box" id="q7e-ans">
+      <div class="answer-label">Answer</div>
+      <strong>B.</strong><br>A step asks for a huge error at the start, so the controller demands more voltage than the battery can give. A profile moves the target within limits you choose. It does <em>not</em> replace feedback: PID (with feedforward) still follows the plan.
+    </div>
+  </div>
+
+  <div class="q-block" id="q7f">
+    <div class="q-num">Question 7.7 — Multiple Choice</div>
+    <span class="tag tag-frc">Feedforward</span>
+    <div class="q-text">A team controls a shooter flywheel (velocity) and an elevator (position). Which statement is right?</div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q7f')"><span class="choice-label">A</span>Both need a motion profile, because both have a setpoint</div>
+      <div class="choice" onclick="select(this,'q7f')"><span class="choice-label">B</span>The flywheel's setpoint is already a velocity, so feedforward can use it directly. The elevator's setpoint is a position, so a motion profile is needed to get the velocity and acceleration to feed in</div>
+      <div class="choice" onclick="select(this,'q7f')"><span class="choice-label">C</span>Only the flywheel needs feedforward; the elevator needs PID alone</div>
+      <div class="choice" onclick="select(this,'q7f')"><span class="choice-label">D</span>The elevator needs no kG because it moves slowly</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q7f','B')">Check</button>
+    <div class="answer-box" id="q7f-ans">
+      <div class="answer-label">Answer</div>
+      <strong>B.</strong><br>
+      For velocity control, <code>kS·sgn(v) + kV·v</code> for the target speed is nearly the whole answer. For position control there is no velocity in the setpoint, so a motion profile supplies a smooth target velocity and acceleration. The elevator also always needs kG, even when it is not moving.
+    </div>
+  </div>
+
+  <div class="q-block" id="q7g">
+    <div class="q-num">Question 7.8 — Multiple Choice</div>
+    <span class="tag tag-frc">SysId</span>
+    <div class="q-text">In a SysId routine, what does the <strong>quasistatic</strong> test do, and why?</div>
+    <div class="choices">
+      <div class="choice" onclick="select(this,'q7g')"><span class="choice-label">A</span>It applies one big step voltage so the mechanism accelerates as fast as it can</div>
+      <div class="choice" onclick="select(this,'q7g')"><span class="choice-label">B</span>It ramps the voltage up slowly so acceleration is tiny, which makes the leftover voltage show friction (kS) and speed (kV)</div>
+      <div class="choice" onclick="select(this,'q7g')"><span class="choice-label">C</span>It holds the mechanism still and measures gravity</div>
+      <div class="choice" onclick="select(this,'q7g')"><span class="choice-label">D</span>It tunes Kp, Ki and Kd directly</div>
+    </div>
+    <button class="check-btn" onclick="checkMC('q7g','B')">Check</button>
+    <div class="answer-box" id="q7g-ans">
+      <div class="answer-label">Answer</div>
+      <strong>B.</strong><br>
+      Quasistatic means "as if static": the ramp is slow enough that the voltage spent on acceleration is negligible. The <strong>dynamic</strong> test (A) uses a step voltage to see how the mechanism accelerates, which shows kA. Both run forwards and backwards, so there are four tests in all.
+    </div>
+  </div>
+
 </div>
 
 </div><!-- /container -->
